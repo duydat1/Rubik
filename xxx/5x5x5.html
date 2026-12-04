@@ -385,7 +385,7 @@
                             id="mode-badge"
                             class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-800/80 text-slate-300 border border-slate-700/80 backdrop-blur-md"
                         >
-                            Chế độ: Tự giải
+                            Mode: Tự giải
                         </span>
                         <!-- Mini live timer & moves badge shown in Focus Mode -->
                         <span
@@ -456,7 +456,7 @@
                             title="Bật/Tắt chế độ chỉ nhìn thấy Rubik (Phím F hoặc Esc)"
                         >
                             <span id="focus-btn-icon">🔍</span>
-                            <span id="focus-btn-label">Chỉ nhìn Rubik</span>
+                            <span id="focus-btn-label"></span>
                         </button>
                     </div>
 
@@ -2152,15 +2152,15 @@
                 function updateModeUI() {
                     const map = {
                         player: {
-                            text: "Chế độ: Tự giải",
+                            text: "Mode: Tự giải",
                             cls: "bg-slate-800/80 text-slate-200 border-slate-700/80",
                         },
                         assisted: {
-                            text: "Chế độ: Có gợi ý",
+                            text: "Mode: Có gợi ý",
                             cls: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40",
                         },
                         ai: {
-                            text: "Chế độ: AI tự giải",
+                            text: "Mode: AI tự giải",
                             cls: "bg-sky-500/20 text-sky-300 border-sky-500/40",
                         },
                     };
@@ -2235,12 +2235,12 @@
 
                     if (isFocusMode) {
                         icon.textContent = "✕";
-                        label.textContent = "Thoát phóng to";
+                        label.textContent = "";
                         btnToggle.className =
                             "btn-game px-3 py-1.5 rounded-xl bg-rose-500/30 hover:bg-rose-500/45 border border-rose-400/60 text-rose-100 font-bold text-xs backdrop-blur-md flex items-center gap-1.5 shadow-lg";
                     } else {
                         icon.textContent = "🔍";
-                        label.textContent = "Chỉ nhìn Rubik";
+                        label.textContent = "";
                         btnToggle.className =
                             "btn-game px-3 py-1.5 rounded-xl bg-sky-500/25 hover:bg-sky-500/40 border border-sky-400/50 text-sky-100 font-bold text-xs backdrop-blur-md flex items-center gap-1.5 shadow-lg";
                     }
