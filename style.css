@@ -69,6 +69,7 @@ body {
     display: flex;
     justify-content: center;
     align-items: center;
+    gap: 12px;
     height: 110px;
     font-size: 30px;
     font-weight: bold;
@@ -86,4 +87,11 @@ a:hover {
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
+}
+
+.rubik-icon {
+    width: 45px; /* Chiều rộng ảnh */
+    height: 45px; /* Chiều cao ảnh */
+    object-fit: contain; /* Giữ đúng tỉ lệ ảnh không bị méo */
+    border-radius: 6px;
 }
