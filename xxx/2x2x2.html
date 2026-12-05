@@ -2256,10 +2256,12 @@
                 function saveSession() {
                     if (isScrambling) return;
                     if (
-                        !isScrambled &&
-                        playerMoves === 0 &&
-                        aiMoves === 0 &&
-                        moveHistory.length === 0
+                        justSolved ||
+                        isCubeSolved() ||
+                        (!isScrambled &&
+                            playerMoves === 0 &&
+                            aiMoves === 0 &&
+                            moveHistory.length === 0)
                     ) {
                         localStorage.removeItem(SESSION_KEY);
                         return;
@@ -2351,6 +2353,12 @@
                             snapQuaternionOrthogonal(c.quaternion);
                         }
 
+                        if (isCubeSolved()) {
+                            clearSession();
+                            buildCube();
+                            return false;
+                        }
+                        
                         moveHistory = Array.isArray(data.moveHistory)
                             ? data.moveHistory.map((m) => ({
                                   axis: m.axis,
@@ -2388,12 +2396,7 @@
 
                 function pauseGame() {
                     if (isScrambling) return;
-                    if (
-                        !isScrambled &&
-                        playerMoves === 0 &&
-                        aiMoves === 0 &&
-                        isCubeSolved()
-                    ) {
+                    if (justSolved || isCubeSolved()) {
                         showToast(
                             "Hãy xáo trộn hoặc xoay khối Rubik trước khi tạm dừng!",
                         );
@@ -2412,7 +2415,11 @@
                     if (!isPaused) return;
                     isPaused = false;
                     elRestoredBanner.classList.add("hidden");
-                    if (isScrambled || playerMoves > 0 || aiMoves > 0) {
+                    if (
+                        !justSolved &&
+                        !isCubeSolved() &&
+                        (isScrambled || playerMoves > 0 || aiMoves > 0)
+                    ) {
                         timerStartMs = performance.now() - timerElapsedMs;
                         timerRunning = true;
                     }
@@ -2566,7 +2573,7 @@
                         String(totalMoves);
                     document.getElementById("victory-mode").textContent =
                         gameMode === "ai"
-                            ? "AI tự giải"
+                            ? "AI giải"
                             : gameMode === "assisted"
                               ? "Có gợi ý"
                               : "Tự giải";
