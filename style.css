@@ -1,8 +1,12 @@
-body {
-    margin: 0;
-    padding: 0;
-    min-height: 100vh;
+/* =========================================
+    1. NỀN TRANG CHÍNH & HIỆU ỨNG TRƯỢT MÀU
+   ========================================= */
 
+/* Khung tổng thể của trang web */
+body {
+    margin: 0; /* Xóa khoảng trống lề mặc định bên ngoài */
+    padding: 0; /* Xóa khoảng đệm mặc định bên trong */
+    min-height: 100vh; /* Chiều cao tối thiểu luôn phủ kín 100% màn hình */
     background: linear-gradient(
         180deg,
         rgba(182, 186, 184, 1) 0%,
@@ -11,87 +15,219 @@ body {
         rgba(245, 113, 238, 1) 60%,
         rgba(120, 211, 223, 1) 80%,
         rgba(182, 186, 184, 1) 100%
-    );
-    background-size: 100% 200%;
-    animation: chuyenDongMau 6s linear infinite;
+    ); /* Dải màu nền chuyển sắc theo chiều dọc */
+    background-size: 100% 200%; /* Phóng gấp đôi chiều cao nền để có không gian trượt */
+    animation: chuyenDongMau 6s linear infinite; /* Chạy hiệu ứng trượt màu đều đặn 6s lặp vô hạn */
 }
 
+/* Kịch bản chuyển động cho dải màu nền */
 @keyframes chuyenDongMau {
     0% {
-        background-position: 0% 0%;
+        background-position: 0% 0%; /* Vị trí bắt đầu ở đỉnh trên cùng */
     }
     100% {
-        background-position: 0% 200%; /* Trượt liên tục theo 1 chiều */
+        background-position: 0% 200%; /* Trượt liên tục theo 1 chiều xuống dưới */
     }
 }
 
+/* =========================================
+    2. THANH TIÊU ĐỀ (ĐANG ẨN BÊN HTML)
+   ========================================= */
+
+/* Thanh chứa tiêu đề trên cùng */
 .tieude {
-    height: 50px;
-    background-color: rgba(148, 238, 226, 0.589);
-    display: flex; /* Dùng flexbox để căn icon cho đẹp */
-    align-items: center; /* Căn icon vào giữa theo chiều dọc */
-    padding-left: 10px;
+    height: 50px; /* Chiều cao cố định của thanh tiêu đề */
+    background-color: rgba(
+        148,
+        238,
+        226,
+        0.589
+    ); /* Màu nền xanh ngọc bán trong suốt */
+    display: flex; /* Dùng flexbox để dàn hàng ngang các phần tử */
+    align-items: center; /* Căn icon và chữ vào giữa theo chiều dọc */
+    padding-left: 10px; /* Tạo khoảng cách lề trái 10px */
 }
 
-/* Chỉnh kích thước icon vừa vặn với thanh tiêu đề 50px */
+/* Biểu tượng nút trang chủ trong thanh tiêu đề */
 .icon_home {
-    width: 30px;
-    height: 30px;
-    display: block;
+    width: 30px; /* Chiều rộng ảnh icon */
+    height: 30px; /* Chiều cao ảnh icon */
+    display: block; /* Hiển thị dạng khối để tránh thừa khoảng trắng chân ảnh */
 }
 
+/* =========================================
+    3. LƯỚI MENU & CÁC THẺ CHỌN KHỐI RUBIK
+   ========================================= */
+
+/* Khung lưới chứa toàn bộ các ô Rubik (2x2x2 -> 9x9x9) */
 .menu {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 30px;
-    max-width: 1000px;
-    margin: 40px auto;
-    padding: 0 20px;
+    display: grid; /* Chia bố cục dạng lưới ô vuông */
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(220px, 1fr)
+    ); /* Tự động chia cột, mỗi ô rộng tối thiểu 220px */
+    gap: 30px; /* Khoảng cách đều giữa các ô trong lưới */
+    max-width: 1000px; /* Giới hạn chiều rộng tối đa của cả khung lưới */
+    margin: 40px auto; /* Cách trên dưới 40px và tự động căn giữa theo chiều ngang */
+    padding: 0 20px; /* Tạo khoảng đệm 2 bên trái phải khi thu nhỏ màn hình */
 }
 
+/* Từng ô thẻ kính mờ bao quanh mỗi loại Rubik */
 .menu > div {
-    background: rgba(255, 255, 255, 0.25);
-    backdrop-filter: blur(8px);
-    border: 2px solid rgba(255, 255, 255, 0.6);
-    border-radius: 14px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    background: rgba(255, 255, 255, 0.25); /* Nền trắng mờ độ trong suốt 25% */
+    backdrop-filter: blur(8px); /* Làm mờ hậu cảnh phía sau tạo hiệu ứng kính */
+    border: 2px solid rgba(255, 255, 255, 0.6); /* Đường viền trắng mờ dày 2px */
+    border-radius: 14px; /* Bo tròn 4 góc thẻ */
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); /* Đổ bóng nhẹ bên dưới tạo độ nổi */
     transition:
         transform 0.2s,
-        background 0.2s;
+        background 0.2s; /* Làm mượt hiệu ứng nhấc lên và đổi nền trong 0.2s */
 }
 
+/* Hiệu ứng khi di chuột vào từng ô thẻ Rubik */
 .menu > div:hover {
-    transform: translateY(-5px);
-    background: rgba(255, 255, 255, 0.5);
+    transform: translateY(-5px); /* Nhấc nhẹ thẻ lên trên 5px */
+    background: rgba(255, 255, 255, 0.5); /* Tăng độ sáng nền lên 50% */
 }
 
+/* Khung căn chỉnh nội dung (ảnh + chữ) bên trong mỗi thẻ */
 .menu a {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 12px;
-    height: 110px;
-    font-size: 30px;
-    font-weight: bold;
+    display: flex; /* Dùng flexbox xếp ảnh và chữ nằm ngang */
+    justify-content: center; /* Căn giữa nội dung theo chiều ngang */
+    align-items: center; /* Căn giữa nội dung theo chiều dọc */
+    gap: 12px; /* Khoảng cách giữa ảnh Rubik và chữ số */
+    height: 110px; /* Chiều cao vùng bấm của mỗi thẻ */
+    font-size: 30px; /* Cỡ chữ hiển thị kích thước Rubik (2x2x2...) */
+    font-weight: bold; /* In đậm chữ */
 }
 
-a {
-    color: black;
-    text-decoration: none;
-    transition: all 0.3s ease;
-}
-
-/* Khi di chuột vào thì áp dụng dải màu */
-a:hover {
-    background: linear-gradient(90deg, #ff007f, #00d4ff);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-}
-
+/* Hình ảnh minh họa từng khối Rubik trong thẻ */
 .rubik-icon {
     width: 45px; /* Chiều rộng ảnh */
     height: 45px; /* Chiều cao ảnh */
-    object-fit: contain; /* Giữ đúng tỉ lệ ảnh không bị méo */
-    border-radius: 6px;
+    object-fit: contain; /* Giữ nguyên tỉ lệ ảnh gốc không bị méo */
+    border-radius: 6px; /* Bo nhẹ 4 góc ảnh */
+}
+
+/* Định dạng chung cho toàn bộ thẻ liên kết (a) */
+a {
+    color: black; /* Màu chữ mặc định là đen */
+    text-decoration: none; /* Bỏ dấu gạch chân mặc định của link */
+    transition: all 0.3s ease; /* Chuyển đổi hiệu ứng mượt mà trong 0.3s */
+}
+
+/* Hiệu ứng chữ đổi sang dải màu cầu vồng khi di chuột vào link */
+a:hover {
+    background: linear-gradient(
+        90deg,
+        #ff007f,
+        #00d4ff
+    ); /* Tạo dải màu từ hồng sang xanh dương */
+    -webkit-background-clip: text; /* Cắt nền màu theo đúng nét chữ (Chrome/Safari) */
+    background-clip: text; /* Cắt nền màu theo đúng nét chữ (chuẩn chung) */
+    -webkit-text-fill-color: transparent; /* Làm rỗng ruột chữ để lộ dải màu phía sau */
+}
+
+/* =========================================
+    4. NÚT ĐỔI GIAO DIỆN & DÒNG COPYRIGHT
+   ========================================= */
+
+/* Thuộc tính chung ghim cố định ở cạnh dưới màn hình */
+#theme-toggle,
+#copyright {
+    position: fixed; /* Ghim cố định vị trí trên màn hình kể cả khi cuộn trang */
+    bottom: 16px; /* Cách mép dưới màn hình 16px */
+    z-index: 999; /* Luôn nổi lên trên cùng, không bị thành phần khác che khuất */
+    font-family: sans-serif; /* Dùng font chữ không chân gọn gàng */
+}
+
+/* Nút bấm chuyển đổi chế độ Sáng/Tối ở góc dưới bên trái */
+#theme-toggle {
+    left: 16px; /* Cách mép trái màn hình 16px */
+    padding: 8px 14px; /* Khoảng đệm trên-dưới 8px, trái-phải 14px */
+    border-radius: 12px; /* Bo tròn góc nút */
+    border: 2px solid rgba(255, 255, 255, 0.6); /* Viền trắng mờ đồng bộ với thẻ menu */
+    background: rgba(255, 255, 255, 0.25); /* Nền kính mờ độ trong suốt 25% */
+    backdrop-filter: blur(8px); /* Làm mờ hậu cảnh sau nút */
+    color: black; /* Màu chữ đen */
+    font-weight: bold; /* In đậm chữ */
+    font-size: 14px; /* Cỡ chữ 14px */
+    cursor: pointer; /* Đổi trỏ chuột thành hình bàn tay khi di vào */
+    transition: 0.2s; /* Làm mượt hiệu ứng hover trong 0.2s */
+}
+
+/* Hiệu ứng khi di chuột vào nút đổi giao diện */
+#theme-toggle:hover {
+    transform: translateY(-2px); /* Nhấc nhẹ nút lên 2px */
+    background: rgba(255, 255, 255, 0.5); /* Làm sáng nền nút lên 50% */
+}
+
+/* Dòng chữ bản quyền ở góc dưới bên phải */
+#copyright {
+    right: 16px; /* Cách mép phải màn hình 16px */
+    font-size: 13px; /* Cỡ chữ nhỏ gọn 13px */
+    font-weight: 600; /* Độ đậm chữ vừa phải */
+    color: rgba(0, 0, 0, 0.7); /* Màu đen nhạt độ mờ 70% */
+    user-select: none; /* Không cho phép bôi đen copy nhầm chữ */
+}
+
+/* =========================================
+    5. CHẾ ĐỘ GIAO DIỆN TỐI (DARK MODE)
+   ========================================= */
+
+/* Đổi dải màu nền trang sang tone tối khi bật Dark Mode */
+body.dark {
+    background: linear-gradient(
+        180deg,
+        rgba(18, 18, 22, 1) 0%,
+        rgba(42, 18, 24, 1) 5%,
+        rgba(52, 24, 20, 1) 10%,
+        rgba(54, 34, 18, 1) 15%,
+        rgba(48, 42, 18, 1) 20%,
+        rgba(34, 48, 22, 1) 25%,
+        rgba(20, 52, 30, 1) 30%,
+        rgba(16, 54, 42, 1) 35%,
+        rgba(16, 50, 54, 1) 40%,
+        rgba(18, 40, 62, 1) 45%,
+        rgba(24, 30, 64, 1) 50%,
+        rgba(34, 24, 62, 1) 55%,
+        rgba(46, 22, 58, 1) 60%,
+        rgba(56, 20, 50, 1) 65%,
+        rgba(58, 20, 38, 1) 70%,
+        rgba(48, 22, 32, 1) 75%,
+        rgba(36, 22, 30, 1) 80%,
+        rgba(28, 20, 28, 1) 85%,
+        rgba(22, 19, 25, 1) 92%,
+        rgba(18, 18, 22, 1) 100%
+    ); /* Dải màu tối (xanh than, tím đậm, xanh đen) */
+    background-size: 100% 200%; /* Giữ kích thước gấp đôi để tiếp tục chạy hiệu ứng trượt */
+}
+
+/* Đổi màu nền và viền của các thẻ Rubik + nút Sáng/Tối sang tone tối */
+body.dark .menu > div,
+body.dark #theme-toggle {
+    background: rgba(15, 23, 42, 0.55); /* Nền xanh đen bán trong suốt 55% */
+    border-color: rgba(255, 255, 255, 0.2); /* Viền trắng mảnh mờ 20% */
+}
+
+/* Hiệu ứng hover sáng nhẹ cho thẻ và nút khi ở nền tối */
+body.dark .menu > div:hover,
+body.dark #theme-toggle:hover {
+    background: rgba(
+        30,
+        41,
+        59,
+        0.85
+    ); /* Nền sáng hơn một chút khi di chuột vào */
+}
+
+/* Đổi màu chữ link và chữ nút bấm sang màu trắng sáng */
+body.dark a,
+body.dark #theme-toggle {
+    color: #f8fafc; /* Màu trắng ngà dịu mắt */
+}
+
+/* Đổi màu dòng chữ copyright sang trắng mờ cho dễ đọc trên nền tối */
+body.dark #copyright {
+    color: rgba(248, 250, 252, 0.65); /* Màu trắng độ mờ 65% */
 }
