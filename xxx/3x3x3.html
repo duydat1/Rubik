@@ -84,8 +84,6 @@
             }
             #canvas-container canvas {
                 display: block;
-                inset: 0;
-                display: block;
                 width: 100% !important;
                 height: 100% !important;
                 border-radius: 1rem;
@@ -131,7 +129,7 @@
             }
             body.cube-focus-mode {
                 overflow: hidden;
-                height: 100dvh;
+                height: 100vh;
             }
             body.cube-focus-mode header,
             body.cube-focus-mode #restored-banner,
@@ -144,12 +142,12 @@
                 padding: 0 !important;
                 margin: 0 !important;
                 width: 100vw !important;
-                height: 100dvh !important;
+                height: 100vh !important;
                 display: block !important;
             }
             body.cube-focus-mode #left-column {
                 width: 100vw !important;
-                height: 100dvh !important;
+                height: 100vh !important;
                 padding: 0 !important;
                 gap: 0 !important;
             }
@@ -157,8 +155,8 @@
                 position: fixed !important;
                 inset: 0 !important;
                 width: 100vw !important;
-                height: 100dvh !important;
-                min-height: 100dvh !important;
+                height: 100vh !important;
+                min-height: 100vh !important;
                 border-radius: 0 !important;
                 border: none !important;
                 padding: 0 !important;
@@ -171,8 +169,7 @@
                 ) !important;
             }
             body.cube-focus-mode #canvas-container {
-                min-height: 0 !important;
-                height: 100% !important;
+                min-height: 100vh !important;
                 border-radius: 0 !important;
             }
             body.cube-focus-mode #canvas-container canvas {
@@ -207,7 +204,7 @@
                             src="../svg/3x3x3.svg"
                             width="22"
                             height="22"
-                            alt="Rubik 3x3"
+                            alt="Rubik 3x3x3"
                         />
                     </div>
                     <div>
@@ -396,13 +393,15 @@
                             </div>
                             <button
                                 id="btn-toggle-focus"
-                                class="btn-game w-8 h-8 rounded-xl bg-sky-500/25 hover:bg-sky-500/40 border border-sky-400/50 text-sky-100 font-bold text-xs backdrop-blur-md flex items-center justify-center shadow-lg"
+                                class="btn-game px-3 py-1.5 rounded-xl bg-sky-500/25 hover:bg-sky-500/40 border border-sky-400/50 text-sky-100 font-bold text-xs backdrop-blur-md flex items-center gap-1.5 shadow-lg"
                                 title="Bật/Tắt chế độ chỉ nhìn thấy Rubik (Phím F hoặc Esc)"
                             >
                                 <span id="focus-btn-icon">⛶</span>
+                                <span id="focus-btn-label"> </span>
                             </button>
                         </div>
                     </div>
+
                     <!-- Pause Overlay on Canvas -->
                     <div
                         id="pause-overlay"
@@ -931,7 +930,7 @@
                         id="btn-victory-scramble"
                         class="btn-game flex-1 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-bold text-sm"
                     >
-                        🎲 Xáo trộn tiếp
+                        🔀 Xáo trộn tiếp
                     </button>
                     <button
                         id="btn-victory-close"
@@ -1568,7 +1567,7 @@
                     renderer.setPixelRatio(
                         Math.min(window.devicePixelRatio || 1, 2),
                     );
-                    renderer.setSize(w, h, false);
+                    renderer.setSize(w, h);
                     renderer.outputEncoding = THREE.sRGBEncoding;
                     container.innerHTML = "";
                     container.appendChild(renderer.domElement);
@@ -1595,11 +1594,6 @@
                     setupPointerInteraction();
 
                     window.addEventListener("resize", handleResize);
-                    if (window.ResizeObserver) {
-                        new ResizeObserver(() => handleResize()).observe(
-                            container,
-                        );
-                    }
                 }
 
                 function handleResize() {
@@ -1609,7 +1603,7 @@
                     if (w === 0 || h === 0) return;
                     camera.aspect = w / h;
                     camera.updateProjectionMatrix();
-                    renderer.setSize(w, h, false);
+                    renderer.setSize(w, h);
                 }
 
                 /* =====================================================================
@@ -2107,7 +2101,7 @@
                             cls: "bg-emerald-500/25 text-emerald-300 border-emerald-400/60 shadow-sm shadow-emerald-500/20",
                         },
                         ai: {
-                            text: "Mode: AI giải",
+                            text: "Mode: AI tự giải",
                             cls: "bg-violet-500/25 text-violet-300 border-violet-400/60 shadow-sm shadow-violet-500/20",
                         },
                     };
@@ -2178,21 +2172,22 @@
                     const btnToggle =
                         document.getElementById("btn-toggle-focus");
                     const icon = document.getElementById("focus-btn-icon");
+                    const label = document.getElementById("focus-btn-label");
 
                     if (isFocusMode) {
                         icon.textContent = "✕";
+                        label.textContent = "";
                         btnToggle.className =
-                            "btn-game w-8 h-8 rounded-xl bg-rose-500/30 hover:bg-rose-500/45 border border-rose-400/60 text-rose-100 font-bold text-xs backdrop-blur-md flex items-center justify-center shadow-lg";
+                            "btn-game px-3 py-1.5 rounded-xl bg-rose-500/30 hover:bg-rose-500/45 border border-rose-400/60 text-rose-100 font-bold text-xs backdrop-blur-md flex items-center gap-1.5 shadow-lg";
                     } else {
                         icon.textContent = "⛶";
+                        label.textContent = "";
                         btnToggle.className =
-                            "btn-game w-8 h-8 rounded-xl bg-sky-500/25 hover:bg-sky-500/40 border border-sky-400/50 text-sky-100 font-bold text-xs backdrop-blur-md flex items-center justify-center shadow-lg";
+                            "btn-game px-3 py-1.5 rounded-xl bg-sky-500/25 hover:bg-sky-500/40 border border-sky-400/50 text-sky-100 font-bold text-xs backdrop-blur-md flex items-center gap-1.5 shadow-lg";
                     }
 
-                    requestAnimationFrame(() => {
-                        handleResize();
-                        setTimeout(handleResize, 120);
-                    });
+                    handleResize();
+                    setTimeout(handleResize, 60);
                 }
 
                 function toggleFocusMode() {
@@ -2520,7 +2515,7 @@
                         String(totalMoves);
                     document.getElementById("victory-mode").textContent =
                         gameMode === "ai"
-                            ? "AI giải"
+                            ? "AI tự giải"
                             : gameMode === "assisted"
                               ? "Có gợi ý"
                               : "Tự giải";
