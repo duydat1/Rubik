@@ -84,6 +84,8 @@
             }
             #canvas-container canvas {
                 display: block;
+                inset: 0;
+                display: block;
                 width: 100% !important;
                 height: 100% !important;
                 border-radius: 1rem;
@@ -129,7 +131,7 @@
             }
             body.cube-focus-mode {
                 overflow: hidden;
-                height: 100vh;
+                height: 100dvh;
             }
             body.cube-focus-mode header,
             body.cube-focus-mode #restored-banner,
@@ -142,12 +144,12 @@
                 padding: 0 !important;
                 margin: 0 !important;
                 width: 100vw !important;
-                height: 100vh !important;
+                height: 100dvh !important;
                 display: block !important;
             }
             body.cube-focus-mode #left-column {
                 width: 100vw !important;
-                height: 100vh !important;
+                height: 100dvh !important;
                 padding: 0 !important;
                 gap: 0 !important;
             }
@@ -155,8 +157,8 @@
                 position: fixed !important;
                 inset: 0 !important;
                 width: 100vw !important;
-                height: 100vh !important;
-                min-height: 100vh !important;
+                height: 100dvh !important;
+                min-height: 100dvh !important;
                 border-radius: 0 !important;
                 border: none !important;
                 padding: 0 !important;
@@ -169,7 +171,8 @@
                 ) !important;
             }
             body.cube-focus-mode #canvas-container {
-                min-height: 100vh !important;
+                min-height: 0 !important;
+                height: 100% !important;
                 border-radius: 0 !important;
             }
             body.cube-focus-mode #canvas-container canvas {
@@ -301,7 +304,7 @@
                         class="btn-game px-3 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/45 text-xs sm:text-sm font-semibold text-sky-200 flex items-center gap-1.5"
                         title="Phóng to toàn màn hình chỉ nhìn thấy Rubik (Phím F)"
                     >
-                        <span>🔍</span><span>Chỉ nhìn Rubik</span>
+                        <span>⛶</span><span>Chỉ nhìn Rubik</span>
                     </button>
                     <button
                         id="btn-manual-modal"
@@ -466,11 +469,10 @@
                             </div>
                             <button
                                 id="btn-toggle-focus"
-                                class="btn-game px-3 py-1.5 rounded-xl bg-sky-500/25 hover:bg-sky-500/40 border border-sky-400/50 text-sky-100 font-bold text-xs backdrop-blur-md flex items-center gap-1.5 shadow-lg"
+                                class="btn-game w-8 h-8 rounded-xl bg-sky-500/25 hover:bg-sky-500/40 border border-sky-400/50 text-sky-100 font-bold text-xs backdrop-blur-md flex items-center justify-center shadow-lg"
                                 title="Bật/Tắt chế độ chỉ nhìn thấy Rubik (Phím F hoặc Esc)"
                             >
-                                <span id="focus-btn-icon">🔍</span>
-                                <span id="focus-btn-label"> </span>
+                                <span id="focus-btn-icon">⛶</span>
                             </button>
                         </div>
                     </div>
@@ -1058,15 +1060,14 @@
                         class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800"
                     >
                         <h3 class="text-indigo-400 font-bold mb-1">
-                            2. Chế độ "🔍 Chỉ nhìn Rubik" toàn màn hình
+                            2. Chế độ "⛶ Chỉ nhìn Rubik" toàn màn hình
                         </h3>
                         <p class="text-xs text-slate-400">
-                            Bấm nút <b>🔍 Chỉ nhìn Rubik</b> (hoặc phím
-                            <b>F</b>) để ẩn toàn bộ bảng điều khiển xung quanh
-                            và phóng to khung 3D ra toàn màn hình, giúp bạn thao
-                            tác xoay chuột cực kỳ thoải mái. Bấm
-                            <b>✕ Thoát</b> hoặc phím <b>Esc</b> để quay lại giao
-                            diện đầy đủ.
+                            Bấm nút <b>⛶ Chỉ nhìn Rubik</b> (hoặc phím <b>F</b>)
+                            để ẩn toàn bộ bảng điều khiển xung quanh và phóng to
+                            khung 3D ra toàn màn hình, giúp bạn thao tác xoay
+                            chuột cực kỳ thoải mái. Bấm <b>✕ Thoát</b> hoặc phím
+                            <b>Esc</b> để quay lại giao diện đầy đủ.
                         </p>
                     </div>
                     <div
@@ -1640,7 +1641,7 @@
                     renderer.setPixelRatio(
                         Math.min(window.devicePixelRatio || 1, 2),
                     );
-                    renderer.setSize(w, h);
+                    renderer.setSize(w, h, false);
                     renderer.outputEncoding = THREE.sRGBEncoding;
                     container.innerHTML = "";
                     container.appendChild(renderer.domElement);
@@ -1667,6 +1668,11 @@
                     setupPointerInteraction();
 
                     window.addEventListener("resize", handleResize);
+                    if (window.ResizeObserver) {
+                        new ResizeObserver(() => handleResize()).observe(
+                            container,
+                        );
+                    }
                 }
 
                 function handleResize() {
@@ -1676,7 +1682,7 @@
                     if (w === 0 || h === 0) return;
                     camera.aspect = w / h;
                     camera.updateProjectionMatrix();
-                    renderer.setSize(w, h);
+                    renderer.setSize(w, h, false);
                 }
 
                 /* =====================================================================
@@ -2245,22 +2251,21 @@
                     const btnToggle =
                         document.getElementById("btn-toggle-focus");
                     const icon = document.getElementById("focus-btn-icon");
-                    const label = document.getElementById("focus-btn-label");
 
                     if (isFocusMode) {
                         icon.textContent = "✕";
-                        label.textContent = "";
                         btnToggle.className =
-                            "btn-game px-3 py-1.5 rounded-xl bg-rose-500/30 hover:bg-rose-500/45 border border-rose-400/60 text-rose-100 font-bold text-xs backdrop-blur-md flex items-center gap-1.5 shadow-lg";
+                            "btn-game w-8 h-8 rounded-xl bg-rose-500/30 hover:bg-rose-500/45 border border-rose-400/60 text-rose-100 font-bold text-xs backdrop-blur-md flex items-center justify-center shadow-lg";
                     } else {
-                        icon.textContent = "🔍";
-                        label.textContent = "";
+                        icon.textContent = "⛶";
                         btnToggle.className =
-                            "btn-game px-3 py-1.5 rounded-xl bg-sky-500/25 hover:bg-sky-500/40 border border-sky-400/50 text-sky-100 font-bold text-xs backdrop-blur-md flex items-center gap-1.5 shadow-lg";
+                            "btn-game w-8 h-8 rounded-xl bg-sky-500/25 hover:bg-sky-500/40 border border-sky-400/50 text-sky-100 font-bold text-xs backdrop-blur-md flex items-center justify-center shadow-lg";
                     }
 
-                    handleResize();
-                    setTimeout(handleResize, 60);
+                    requestAnimationFrame(() => {
+                        handleResize();
+                        setTimeout(handleResize, 120);
+                    });
                 }
 
                 function toggleFocusMode() {
