@@ -391,17 +391,26 @@
                             >
                                 Mode: Tự giải
                             </span>
-                            <!-- Mini live timer & moves badge shown in Focus Mode -->
+                            <!-- Mini live timer (luôn hiện cạnh Mode) & moves badge (hiện thêm khi Focus Mode) -->
                             <span
                                 id="focus-stats-badge"
-                                class="focus-only items-center gap-2.5 px-3 py-1 rounded-full text-xs font-mono-num font-bold bg-slate-900/85 text-sky-300 border border-sky-500/35 backdrop-blur-md"
+                                class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono-num font-bold bg-slate-900/85 text-sky-300 border border-sky-500/35 backdrop-blur-md"
                             >
-                                <span id="focus-timer-text">00:00.00</span>
-                                <span class="text-slate-600">|</span>
-                                <span class="text-emerald-300"
-                                    >👤
-                                    <span id="focus-moves-text">0</span></span
+                                <span
+                                    >⏱️
+                                    <span id="focus-timer-text"
+                                        >00:00.00</span
+                                    ></span
                                 >
+                                <span class="focus-only items-center gap-2">
+                                    <span class="text-slate-600">|</span>
+                                    <span class="text-emerald-300"
+                                        >👤
+                                        <span id="focus-moves-text"
+                                            >0</span
+                                        ></span
+                                    >
+                                </span>
                             </span>
                             <span
                                 id="save-indicator"
