@@ -954,12 +954,12 @@
                 counterRotateRoot: true,
                 turnOrder: 4,
                 colors: [
-                    "#ef4444",
-                    "#f97316",
+                    "#FF0004",
+                    "#FF9900",
                     "#f8fafc",
                     "#facc15",
-                    "#22c55e",
-                    "#3b82f6",
+                    "#11FF00",
+                    "#009DFF",
                 ],
                 bodyColor: "#090d16",
                 stickerInset: 0.87,
@@ -1800,8 +1800,12 @@
                                     CFG.solveMode === "shape"
                                         ? 0
                                         : f.faceId % CFG.colors.length;
+                                const rawFc = V3(0, 0, 0);
+                                f.pts.forEach((pt) => rawFc.add(pt));
+                                rawFc.divideScalar(f.pts.length).sub(centroid);
                                 initStickers.push({
                                     normal: f.normal.clone(),
+                                    localCenter: rawFc,
                                     colorIdx,
                                 });
                                 const fc = V3(0, 0, 0);
@@ -2044,25 +2048,50 @@
                         }
                         return true;
                     }
-                    for (const pl of PUZZLE.outerPlanes) {
-                        let expectedColor = -1;
-                        for (const p of pieceMeshes) {
-                            for (const st of p.userData.initStickers) {
-                                const wn = st.normal
-                                    .clone()
-                                    .applyQuaternion(p.quaternion);
-                                if (wn.dot(pl.n) > 0.94) {
-                                    if (expectedColor === -1)
-                                        expectedColor = st.colorIdx;
-                                    else if (st.colorIdx !== expectedColor)
-                                        return false;
-                                }
+
+                    const faceByColor = new Map();
+                    for (const p of pieceMeshes) {
+                        for (const st of p.userData.initStickers) {
+                            const wn = st.normal
+                                .clone()
+                                .applyQuaternion(p.quaternion)
+                                .normalize();
+                            const wc = st.localCenter
+                                .clone()
+                                .applyQuaternion(p.quaternion)
+                                .add(p.position);
+
+                            if (!faceByColor.has(st.colorIdx)) {
+                                faceByColor.set(st.colorIdx, {
+                                    normal: wn,
+                                    dist: wc.dot(wn),
+                                });
+                            } else {
+                                const ref = faceByColor.get(st.colorIdx);
+                                // 1. Mọi sticker cùng màu phải cùng hướng (chặn xoay lệch X/Z)
+                                if (wn.dot(ref.normal) < 0.98) return false;
+                                // 2. Mọi sticker cùng màu phải đồng phẳng (chặn biến hình nhô/thụt)
+                                if (
+                                    Math.abs(wc.dot(ref.normal) - ref.dist) >
+                                    0.06
+                                )
+                                    return false;
                             }
+                        }
+                    }
+
+                    // 3. Đủ đúng số mặt và không có 2 màu nào trùng hướng nhau
+                    const faces = Array.from(faceByColor.values());
+                    if (faces.length !== PUZZLE.outerPlanes.length)
+                        return false;
+                    for (let i = 0; i < faces.length; i++) {
+                        for (let j = i + 1; j < faces.length; j++) {
+                            if (faces[i].normal.dot(faces[j].normal) > 0.95)
+                                return false;
                         }
                     }
                     return true;
                 }
-
                 /* =====================================================================
                    7. UNIVERSAL POINTER DRAG INTERACTION
                    ===================================================================== */

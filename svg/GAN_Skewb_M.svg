@@ -1,9 +1,62 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none">
-    <rect x="3" y="3" width="18" height="18" rx="2.5" fill="#f8fafc" />
-    <polygon points="3.5,3.5 11.2,3.5 3.5,11.2" fill="#3b82f6" />
-    <polygon points="20.5,3.5 12.8,3.5 20.5,11.2" fill="#ef4444" />
-    <polygon points="3.5,20.5 11.2,20.5 3.5,12.8" fill="#facc15" />
-    <polygon points="20.5,20.5 12.8,20.5 20.5,12.8" fill="#22c55e" />
-    <polygon points="12,4.3 19.7,12 12,19.7 4.3,12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.6" />
-    <circle cx="12" cy="12" r="2.2" fill="#38bdf8" />
+<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 64 64" fill="none">
+    <defs>
+        <linearGradient id="topCenter" x1="20" y1="12" x2="44" y2="26" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#ffffff" />
+            <stop offset="100%" stop-color="#e2e8f0" />
+        </linearGradient>
+        <linearGradient id="topCorner" x1="10" y1="8" x2="54" y2="30" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#f8fafc" />
+            <stop offset="100%" stop-color="#cbd5e1" />
+        </linearGradient>
+        <linearGradient id="leftCenter" x1="10" y1="26" x2="32" y2="52" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#38bdf8" />
+            <stop offset="100%" stop-color="#0284c7" />
+        </linearGradient>
+        <linearGradient id="leftCorner" x1="9" y1="20" x2="32" y2="58" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#0ea5e9" />
+            <stop offset="100%" stop-color="#0369a1" />
+        </linearGradient>
+        <linearGradient id="rightCenter" x1="32" y1="26" x2="54" y2="52" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#ff4d6d" />
+            <stop offset="100%" stop-color="#e11d48" />
+        </linearGradient>
+        <linearGradient id="rightCorner" x1="32" y1="20" x2="55" y2="58" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#ff2d55" />
+            <stop offset="100%" stop-color="#9f1239" />
+        </linearGradient>
+    </defs>
+
+    
+    <polygon points="32,6 54.5,19 54.5,45 32,58 9.5,45 9.5,19" fill="#090d16" stroke="#090d16" stroke-width="3" stroke-linejoin="round" />
+
+    
+    <g stroke="#090d16" stroke-width="2.2" stroke-linejoin="round">
+        <polygon points="32,6 43.25,12.5 20.75,12.5" fill="url(#topCorner)" />
+        <polygon points="54.5,19 43.25,25.5 43.25,12.5" fill="url(#topCorner)" />
+        <polygon points="32,32 20.75,25.5 43.25,25.5" fill="url(#topCorner)" />
+        <polygon points="9.5,19 20.75,12.5 20.75,25.5" fill="url(#topCorner)" />
+        <polygon points="43.25,12.5 43.25,25.5 20.75,25.5 20.75,12.5" fill="url(#topCenter)" />
+    </g>
+
+    
+    <g stroke="#090d16" stroke-width="2.2" stroke-linejoin="round">
+        <polygon points="9.5,19 20.75,25.5 9.5,32" fill="url(#leftCorner)" />
+        <polygon points="32,32 32,45 20.75,25.5" fill="url(#leftCorner)" />
+        <polygon points="32,58 20.75,51.5 32,45" fill="url(#leftCorner)" />
+        <polygon points="9.5,45 9.5,32 20.75,51.5" fill="url(#leftCorner)" />
+        <polygon points="20.75,25.5 32,45 20.75,51.5 9.5,32" fill="url(#leftCenter)" />
+    </g>
+
+    
+    <g stroke="#090d16" stroke-width="2.2" stroke-linejoin="round">
+        <polygon points="32,32 43.25,25.5 32,45" fill="url(#rightCorner)" />
+        <polygon points="54.5,19 54.5,32 43.25,25.5" fill="url(#rightCorner)" />
+        <polygon points="54.5,45 43.25,51.5 54.5,32" fill="url(#rightCorner)" />
+        <polygon points="32,58 32,45 43.25,51.5" fill="url(#rightCorner)" />
+        <polygon points="43.25,25.5 54.5,32 43.25,51.5 32,45" fill="url(#rightCenter)" />
+    </g>
+
+    
+    <ellipse cx="32" cy="19" rx="4.2" ry="2.4" fill="#0ea5e9" fill-opacity="0.22" stroke="#0284c7" stroke-width="1.4" />
+    <ellipse cx="32" cy="19" rx="1.6" ry="0.9" fill="#38bdf8" />
 </svg>
