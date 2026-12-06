@@ -3,16 +3,40 @@
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <link rel="stylesheet" href="style.css" />
+        <link rel="stylesheet" href="index.css" />
         <title>RUBIK</title>
     </head>
     <body>
-        <!-- <div class="tieude">
-            <a href="" id="trangchu">
-                <img src="icon_home.jpg" alt="Trang chu" class="icon_home"
-            /></a>
-            <h1 style="margin: 10px">Hello cac con vo den voirubik cua anh</h1>
-        </div> -->
+        <div class="music-bar">
+            <input
+                type="text"
+                id="audio-url"
+                placeholder="Dán link YouTube, SoundCloud, .mp3, .mp4..."
+            />
+            <button id="play-pause-btn" title="Phát / Tạm dừng">▶️</button>
+            <button id="reset-btn" title="Phát lại từ đầu">🔄</button>
+            <button id="loop-btn" title="Lặp lại: Bật">🔁</button>
+            <div class="volume-wrapper">
+                <button id="volume-btn" title="Âm lượng">🔊</button>
+                <div class="volume-popup">
+                    <input
+                        type="range"
+                        id="volume-slider"
+                        min="0"
+                        max="1"
+                        step="0.01"
+                        value="1"
+                    />
+                </div>
+            </div>
+            <video id="bg-media" style="display: none"></video>
+            <div id="yt-player" style="display: none"></div>
+            <iframe
+                id="sc-player"
+                style="display: none"
+                allow="autoplay"
+            ></iframe>
+        </div>
 
         <div class="menu">
             <div class="menu2">
@@ -173,17 +197,6 @@
         <button id="theme-toggle">🌙 Tối</button>
         <div id="copyright">© 2026 RUBIK - duydat1</div>
 
-        <script>
-            const btn = document.getElementById("theme-toggle");
-            if (localStorage.getItem("theme") === "dark") {
-                document.body.classList.add("dark");
-                btn.textContent = "☀️ Sáng";
-            }
-            btn.onclick = () => {
-                const isDark = document.body.classList.toggle("dark");
-                btn.textContent = isDark ? "☀️ Sáng" : "🌙 Tối";
-                localStorage.setItem("theme", isDark ? "dark" : "light");
-            };
-        </script>
+        <script src="index.js"></script>
     </body>
 </html>
