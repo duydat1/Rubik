@@ -64,11 +64,11 @@ body {
     display: grid; /* Chia bố cục dạng lưới ô vuông */
     grid-template-columns: repeat(
         auto-fit,
-        minmax(220px, 1fr)
+        minmax(280px, 1fr)
     ); /* Tự động chia cột, mỗi ô rộng tối thiểu 220px */
     gap: 30px; /* Khoảng cách đều giữa các ô trong lưới */
-    max-width: 1000px; /* Giới hạn chiều rộng tối đa của cả khung lưới */
-    margin: 40px auto; /* Cách trên dưới 40px và tự động căn giữa theo chiều ngang */
+    max-width: 1120px; /* Giới hạn chiều rộng tối đa của cả khung lưới */
+    margin: 50px auto; /* Cách trên dưới 40px và tự động căn giữa theo chiều ngang */
     padding: 0 20px; /* Tạo khoảng đệm 2 bên trái phải khi thu nhỏ màn hình */
 }
 
