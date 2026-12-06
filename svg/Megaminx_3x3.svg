@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none">
+    <g stroke="#0f172a" stroke-width="0.75" stroke-linejoin="round">
+        
+        <polygon points="12,1.8 15.4,4.27 12,6.74 8.61,4.27" fill="#ef4444" />
+        <polygon points="21.7,8.85 20.4,12.84 17.01,10.37 18.31,6.38" fill="#3b82f6" />
+        <polygon points="18,20.25 13.8,20.25 15.09,16.26 19.29,16.26" fill="#22c55e" />
+        <polygon points="6,20.25 4.7,16.26 8.91,16.26 10.2,20.25" fill="#facc15" />
+        <polygon points="2.3,8.85 5.7,6.38 6.99,10.37 3.59,12.84" fill="#a855f7" />
+        
+        <polygon points="12,6.74 15.4,4.27 18.31,6.38 17.01,10.37" fill="#f97316" />
+        <polygon points="17.01,10.37 20.4,12.84 19.29,16.26 15.09,16.26" fill="#06b6d4" />
+        <polygon points="15.09,16.26 13.8,20.25 10.2,20.25 8.91,16.26" fill="#84cc16" />
+        <polygon points="8.91,16.26 4.7,16.26 3.59,12.84 6.99,10.37" fill="#ec4899" />
+        <polygon points="6.99,10.37 5.7,6.38 8.61,4.27 12,6.74" fill="#e2e8f0" />
+        
+        <polygon points="12,6.74 17.01,10.37 15.09,16.26 8.91,16.26 6.99,10.37" fill="#f8fafc" />
+    </g>
+</svg>

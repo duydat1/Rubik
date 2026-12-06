@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 23 23" fill="none">
+    <polygon points="2,2 9,2 6.5,8.2 2,6.5" fill="#ca8a04" />
+    <polygon points="10,2 17.5,2 15,9.2 7.5,8.2" fill="#facc15" />
+    <polygon points="18.5,2 21,2 21,10.2 16,9.2" fill="#fef08a" />
+
+    <polygon points="2,7.5 6.5,9.2 4.5,15.2 2,14" fill="#eab308" />
+    <polygon points="7.5,9.2 15,10.2 12.5,16.2 5.5,15.2" fill="#fef9c3" />
+    <polygon points="16,10.2 21,11.2 21,17.2 13.5,16.2" fill="#facc15" />
+
+    <polygon points="2,15 4.5,16.2 3.5,21 2,21" fill="#a16207" />
+    <polygon points="5.5,16.2 12.5,17.2 11,21 4.5,21" fill="#ca8a04" />
+    <polygon points="13.5,17.2 21,18.2 21,21 12,21" fill="#eab308" />
+</svg>
