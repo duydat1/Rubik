@@ -954,7 +954,7 @@
                    6. SOLVED CHECKER (COLOR-BASED & SHAPE-BASED, ORIENTATION-FREE)
                    ===================================================================== */
     function isPuzzleSolved() {
-        if (CFG.solveMode === "shape") {
+        if (CFG.solveMode === "shape" || CFG.solveMode === "shape_colors") {
             const q0 = pieceMeshes[0].quaternion;
             for (let i = 1; i < pieceMeshes.length; i++) {
                 if (Math.abs(pieceMeshes[i].quaternion.dot(q0)) < 0.995)
@@ -965,7 +965,7 @@
                 if (pieceMeshes[i].position.distanceTo(expected) > 0.08)
                     return false;
             }
-            return true;
+            if (CFG.solveMode === "shape") return true;
         }
         for (const pl of PUZZLE.outerPlanes) {
             let expectedColor = -1;

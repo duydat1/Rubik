@@ -311,7 +311,7 @@
                 </div>
             </div>
             <video id="rm-media" style="display:none"></video>
-            <div id="rm-yt" style="position:fixed;width:1px;height:1px;opacity:0;pointer-events:none"></div><div id="rm-yt" style="display:none"></div>
+            <div id="rm-yt" style="position:fixed;width:1px;height:1px;opacity:0;pointer-events:none"></div>
             <iframe id="rm-sc" style="display:none" allow="autoplay"></iframe>
         `;
         document.body.appendChild(panel);
@@ -348,6 +348,7 @@
         let currentTitle = "";
         let isSeeking = false;
         let isReadyToSave = false;
+        let needUnmute = false;
 
         function getHistory() {
             try {
@@ -602,7 +603,7 @@
         function syncProgressAndSave() {
             if (!currentUrl || !isReadyToSave) return;
             localStorage.setItem("music_url", currentUrl);
-            localStorage.setItem("music_vol", volumeSlider.value);
+            localStorage.setItem("music_vol", volSlider.value);
 
             if (activeType === "media") {
                 const cur = media.currentTime || 0;
@@ -796,7 +797,7 @@
                 scFrame.src = `https://w.soundcloud.com/player/?url=${encodeURIComponent(link)}&auto_play=${autoplay}`;
                 scFrame.onload = () => {
                     if (!window.SC) return;
-                    scWidget = SC.Widget(scPlayer);
+                    scWidget = SC.Widget(scFrame);
                     scWidget.bind(SC.Widget.Events.READY, () => {
                         scWidget.setVolume(volSlider.value * 100);
                         scWidget.getCurrentSound((sound) => {
@@ -825,7 +826,7 @@
             activeType = "media";
             media.src = link;
             media.loop = isLoop;
-            media.volume = parseFloat(volumeSlider.value);
+            media.volume = parseFloat(volSlider.value);
             media.onloadedmetadata = () => {
                 if (startTime > 0 && startTime < media.duration)
                     media.currentTime = startTime;
@@ -1009,7 +1010,7 @@
         const savedVol = localStorage.getItem("music_vol");
         if (savedVol !== null) {
             volSlider.value = savedVol;
-            updateVolumeIcon(parseFloat(savedVol));
+            updateVolIcon(parseFloat(savedVol));
         }
 
         const savedUrl = localStorage.getItem("music_url");
@@ -1021,7 +1022,7 @@
             urlInput.title = urlInput.value;
             toggleClearBtn();
 
-            let needUnmute = false;
+            needUnmute = false;
             const shouldPlay =
                 localStorage.getItem("music_playing") !== "false";
             if (shouldPlay) needUnmute = true;
@@ -1088,3 +1089,300 @@
         initSound();
     }
 })();
+
+// 6. TỰ ĐỘNG THÊM NÚT HOME + MENU 17 RUBIK KÍNH MỜ BÚNG KIỂU iOS CẠNH CHỮ "3D"
+const ALL_RUBIKS = [
+    { name: "Rubik 2×2×2 3D", href: "../cube/2x2x2.html", tag: "Cube" },
+    { name: "Rubik 3×3×3 3D", href: "../cube/3x3x3.html", tag: "Cube" },
+    { name: "Rubik 4×4×4 3D", href: "../cube/4x4x4.html", tag: "Cube" },
+    { name: "Rubik 5×5×5 3D", href: "../cube/5x5x5.html", tag: "Cube" },
+    { name: "Rubik 6×6×6 3D", href: "../cube/6x6x6.html", tag: "Cube" },
+    { name: "Rubik 7×7×7 3D", href: "../cube/7x7x7.html", tag: "Cube" },
+    { name: "Rubik 8×8×8 3D", href: "../cube/8x8x8.html", tag: "Cube" },
+    { name: "Rubik 9×9×9 3D", href: "../cube/9x9x9.html", tag: "Cube" },
+    {
+        name: "Pyraminx 3×3 3D",
+        href: "../bien_the/tam_giac_3x3.html",
+        tag: "Biến thể",
+    },
+    {
+        name: "Pyraminx 4×4 3D",
+        href: "../bien_the/tam_giac_4x4.html",
+        tag: "Biến thể",
+    },
+    {
+        name: "Megaminx 12 Mặt 3D",
+        href: "../bien_the/megaminx_3x3.html",
+        tag: "Biến thể",
+    },
+    {
+        name: "Megaminx 4×4 3D",
+        href: "../bien_the/megaminx_4x4.html",
+        tag: "Biến thể",
+    },
+    {
+        name: "Hanoiminx 3D",
+        href: "../bien_the/hanoiminx.html",
+        tag: "Biến thể",
+    },
+    { name: "Skewb 3D", href: "../bien_the/skewb.html", tag: "Biến thể" },
+    {
+        name: "GAN Skewb M 3D",
+        href: "../bien_the/gan_skewb_m.html",
+        tag: "Biến thể",
+    },
+    {
+        name: "Mirror / Bump 3D",
+        href: "../bien_the/bump.html",
+        tag: "Biến thể",
+    },
+    { name: "Ghost Cube 3D", href: "../bien_the/ghost.html", tag: "Biến thể" },
+    { name: "Windmill 3D", href: "../bien_the/windmill.html", tag: "Biến thể" },
+];
+
+const titleEl =
+    document.querySelector("header h1") ||
+    Array.from(document.querySelectorAll("h1, h2")).find((el) =>
+        el.textContent.trim().endsWith("3D"),
+    );
+
+if (titleEl && !document.getElementById("rubik-title-nav")) {
+    const navStyle = document.createElement("style");
+    navStyle.textContent = `
+                #rubik-title-nav {
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 5px;
+                    margin-left: 8px;
+                    vertical-align: middle;
+                    flex-shrink: 0;
+                }
+                .rtn-btn {
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    width: 28px;
+                    height: 28px;
+                    border-radius: 9px;
+                    border: 1px solid rgba(255, 255, 255, 0.2);
+                    background: rgba(30, 41, 59, 0.65);
+                    backdrop-filter: blur(12px);
+                    -webkit-backdrop-filter: blur(12px);
+                    color: #e2e8f0;
+                    cursor: pointer;
+                    text-decoration: none;
+                    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+                    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s, border-color 0.2s, color 0.2s;
+                }
+                .rtn-btn:hover {
+                    background: rgba(56, 189, 248, 0.25);
+                    border-color: rgba(56, 189, 248, 0.55);
+                    color: #38bdf8;
+                    transform: scale(1.08);
+                }
+                .rtn-btn:active {
+                    transform: scale(0.94);
+                }
+                #rtn-arrow svg {
+                    transition: transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+                }
+                #rtn-arrow.open svg {
+                    transform: rotate(180deg);
+                }
+
+                /* Bảng Liquid Glass búng kiểu iOS */
+                #rtn-glass-menu {
+                    position: fixed;
+                    z-index: 10000;
+                    box-sizing: border-box;
+                    padding: 6px;
+                    border-radius: 20px;
+                    border: 1px solid rgba(255, 255, 255, 0.28);
+                    background: linear-gradient(
+                        160deg,
+                        rgba(30, 41, 59, 0.68) 0%,
+                        rgba(15, 23, 42, 0.82) 100%
+                    );
+                    backdrop-filter: blur(28px) saturate(200%);
+                    -webkit-backdrop-filter: blur(28px) saturate(200%);
+                    box-shadow:
+                        0 24px 50px rgba(0, 0, 0, 0.58),
+                        inset 0 1px 1px rgba(255, 255, 255, 0.45),
+                        inset 0 -1px 1px rgba(255, 255, 255, 0.08);
+                    /* Đặt tâm nở/thu trùng đúng tâm nút mũi tên phía trên */
+                    transform-origin: 14px -22px;
+                    opacity: 0;
+                    filter: blur(16px);
+                    transform: scale(0.08);
+                    pointer-events: none;
+                    /* Animation thu ngược vào nút mũi tên khi bấm ra ngoài */
+                    transition:
+                        transform 0.28s cubic-bezier(0.4, 0, 0.2, 1),
+                        opacity 0.2s ease,
+                        filter 0.22s ease;
+                }
+                #rtn-glass-menu.open {
+                    opacity: 1;
+                    filter: blur(0px);
+                    transform: scale(1);
+                    pointer-events: auto;
+                    /* Animation bật bung lò xo từ nút mũi tên + rõ nét dần */
+                    transition:
+                        transform 0.52s cubic-bezier(0.22, 1.36, 0.36, 1),
+                        opacity 0.2s ease-out,
+                        filter 0.4s ease-out 0.07s;
+                }
+
+                /* Hiện tối đa 5 Rubik (5 * 42px + gap), ẩn thanh cuộn */
+                #rtn-list {
+                    max-height: 226px;
+                    overflow-y: auto;
+                    overscroll-behavior: contain;
+                    scrollbar-width: none;
+                    -ms-overflow-style: none;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 4px;
+                }
+                #rtn-list::-webkit-scrollbar {
+                    display: none;
+                }
+                .rtn-item {
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    height: 42px;
+                    min-height: 42px;
+                    padding: 0 14px;
+                    border-radius: 13px;
+                    color: #f8fafc;
+                    text-decoration: none;
+                    font-size: 13.5px;
+                    font-weight: 600;
+                    background: rgba(255, 255, 255, 0.04);
+                    border: 1px solid transparent;
+                    opacity: 0;
+                    filter: blur(6px);
+                    transform: translateY(-6px) scale(0.96);
+                    transition:
+                        opacity 0.22s ease,
+                        filter 0.25s ease,
+                        transform 0.25s ease,
+                        background 0.18s ease,
+                        border-color 0.18s ease;
+                }
+                #rtn-glass-menu.open .rtn-item {
+                    opacity: 1;
+                    filter: blur(0px);
+                    transform: translateY(0) scale(1);
+                    transition:
+                        opacity 0.32s ease 0.1s,
+                        filter 0.36s ease 0.1s,
+                        transform 0.42s cubic-bezier(0.22, 1.25, 0.36, 1) 0.08s,
+                        background 0.18s ease,
+                        border-color 0.18s ease;
+                }
+                .rtn-item:hover {
+                    background: rgba(56, 189, 248, 0.22);
+                    border-color: rgba(56, 189, 248, 0.4);
+                    transform: translateX(3px);
+                }
+                .rtn-item-tag {
+                    font-size: 11px;
+                    font-weight: 500;
+                    padding: 2px 8px;
+                    border-radius: 999px;
+                    color: #94a3b8;
+                    background: rgba(15, 23, 42, 0.55);
+                    border: 1px solid rgba(255, 255, 255, 0.1);
+                }
+                .rtn-item:hover .rtn-item-tag {
+                    color: #38bdf8;
+                    border-color: rgba(56, 189, 248, 0.35);
+                }
+            `;
+    document.head.appendChild(navStyle);
+
+    // Tạo cụm [Home] [Mũi tên] gắn ngay sau chữ "3D" trong tiêu đề
+    const navCluster = document.createElement("span");
+    navCluster.id = "rubik-title-nav";
+    navCluster.innerHTML = `
+                <a href="../../index.html" class="rtn-btn" title="Về trang chủ">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 10.5L12 3l9 7.5"></path>
+                        <path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"></path>
+                    </svg>
+                </a>
+                <button type="button" id="rtn-arrow" class="rtn-btn" title="Chuyển nhanh sang Rubik khác">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                </button>
+            `;
+    titleEl.style.display = "inline-flex";
+    titleEl.style.alignItems = "center";
+    titleEl.style.flexWrap = "wrap";
+    titleEl.appendChild(navCluster);
+
+    // Tạo danh sách 17 Rubik còn lại (loại bỏ trang hiện tại)
+    const currentFile = window.location.pathname.split("/").pop() || "";
+    const otherRubiks = ALL_RUBIKS.filter(
+        (item) => !item.href.endsWith("/" + currentFile),
+    );
+
+    const glassMenu = document.createElement("div");
+    glassMenu.id = "rtn-glass-menu";
+    glassMenu.innerHTML = `
+                <div id="rtn-list">
+                    ${otherRubiks
+                        .map(
+                            (r) => `
+                        <a href="${r.href}" class="rtn-item">
+                            <span>${r.name}</span>
+                            <span class="rtn-item-tag">${r.tag}</span>
+                        </a>
+                    `,
+                        )
+                        .join("")}
+                </div>
+            `;
+    document.body.appendChild(glassMenu);
+
+    const arrowBtn = document.getElementById("rtn-arrow");
+
+    const updateMenuPosition = () => {
+        const rect = arrowBtn.getBoundingClientRect();
+        const shiftLeft = 110;
+        const MAX_WIDTH = 340; // Chiều rộng tối đa cố định (px)
+
+        const menuLeft = Math.max(12, rect.left - shiftLeft);
+        const menuWidth = Math.min(
+            MAX_WIDTH,
+            window.innerWidth - menuLeft - 12,
+        );
+
+        glassMenu.style.left = `${menuLeft}px`;
+        glassMenu.style.top = `${rect.bottom + 8}px`;
+        glassMenu.style.width = `${menuWidth}px`;
+        glassMenu.style.transformOrigin = `${rect.left + rect.width / 2 - menuLeft}px -22px`;
+    };
+
+    arrowBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const willOpen = !glassMenu.classList.contains("open");
+        if (willOpen) updateMenuPosition();
+        glassMenu.classList.toggle("open", willOpen);
+        arrowBtn.classList.toggle("open", willOpen);
+    });
+
+    window.addEventListener("resize", () => {
+        if (glassMenu.classList.contains("open")) updateMenuPosition();
+    });
+
+    document.addEventListener("click", (e) => {
+        if (!glassMenu.contains(e.target) && !arrowBtn.contains(e.target)) {
+            glassMenu.classList.remove("open");
+            arrowBtn.classList.remove("open");
+        }
+    });
+}
