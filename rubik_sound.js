@@ -45,7 +45,7 @@
                 align-items: stretch;
                 gap: 6px;
                 padding: 8px 12px;
-                width: 360px;
+                width: 440px;
                 max-width: calc(100vw - 24px);
                 box-sizing: border-box;
                 border-radius: 14px;
@@ -65,11 +65,15 @@
             #rubik-music-panel.expanded {
                 width: calc(100vw - 24px);
             }
+            #rubik-music-panel.expanded #rm-prev,
+            #rubik-music-panel.expanded #rm-next,
             #rubik-music-panel.expanded #rm-reset,
             #rubik-music-panel.expanded #rm-loop,
+            #rubik-music-panel.expanded #rm-shuffle,
             #rubik-music-panel.expanded .rm-vol-wrap {
-                display: none;
+                display: none !important;
             }
+            /* Thanh trượt nhỏ gọn căn giữa phía trên */
             #rm-seek {
                 display: block;
                 width: 86%;
@@ -88,15 +92,19 @@
             }
             #rm-seek::-webkit-slider-thumb {
                 -webkit-appearance: none;
-                width: 11px;
-                height: 11px;
+                width: 7px;
+                height: 7px;
                 border-radius: 50%;
                 background: #38bdf8;
                 cursor: pointer;
+                transition: transform 0.15s;
+            }
+            #rm-seek:hover::-webkit-slider-thumb {
+                transform: scale(1.3);
             }
             #rm-seek::-moz-range-thumb {
-                width: 11px;
-                height: 11px;
+                width: 7px;
+                height: 7px;
                 border: none;
                 border-radius: 50%;
                 background: #38bdf8;
@@ -105,7 +113,7 @@
             .rm-top-row {
                 display: flex;
                 align-items: center;
-                gap: 8px;
+                gap: 4px;
                 width: 100%;
             }
             .rm-search-wrap {
@@ -118,7 +126,7 @@
             #rm-url {
                 width: 100%;
                 min-width: 0;
-                padding: 6px 26px 6px 10px;
+                padding: 6px 24px 6px 10px;
                 border-radius: 8px;
                 border: 1px solid rgba(255, 255, 255, 0.2);
                 background: rgba(30, 41, 59, 0.9);
@@ -145,16 +153,18 @@
                 color: #f8fafc;
                 transform: translateY(-50%) scale(1.15);
             }
-            #rm-play, #rm-reset, #rm-loop, #rm-vol-btn {
+            #rm-play, #rm-prev, #rm-next, #rm-reset, #rm-loop, #rm-shuffle, #rm-vol-btn {
                 background: transparent;
                 border: none;
-                font-size: 17px;
+                font-size: 16px;
                 cursor: pointer;
-                padding: 4px;
+                padding: 3px 4px;
                 color: #f8fafc;
                 transition: transform 0.15s, opacity 0.2s;
+                flex-shrink: 0;
             }
-            #rm-play:hover, #rm-reset:hover, #rm-loop:hover, #rm-vol-btn:hover {
+            #rm-play:hover, #rm-prev:hover, #rm-next:hover,
+            #rm-reset:hover, #rm-loop:hover, #rm-shuffle:hover, #rm-vol-btn:hover {
                 transform: scale(1.15);
             }
             .rm-vol-wrap {
@@ -215,19 +225,23 @@
                 overflow: hidden;
             }
             .rm-history-list {
-                max-height: 195px;
+                max-height: 210px;
                 overflow-y: auto;
+                scrollbar-width: none;
                 display: flex;
                 flex-direction: column;
                 gap: 4px;
                 padding-top: 6px;
                 border-top: 1px solid rgba(255, 255, 255, 0.15);
             }
+            .rm-history-list::-webkit-scrollbar {
+                display: none;
+            }
             .rm-history-item {
                 display: flex;
                 align-items: center;
                 justify-content: space-between;
-                gap: 8px;
+                gap: 6px;
                 padding: 6px 10px;
                 border-radius: 8px;
                 background: rgba(30, 41, 59, 0.75);
@@ -247,17 +261,22 @@
                 text-overflow: ellipsis;
                 text-align: left;
             }
-            .rm-history-copy {
+            .rm-history-actions {
+                display: flex;
+                align-items: center;
+                gap: 2px;
+                flex-shrink: 0;
+            }
+            .rm-history-del, .rm-history-copy {
                 background: transparent;
                 border: none;
                 font-size: 14px;
                 cursor: pointer;
-                padding: 2px 5px;
+                padding: 2px 4px;
                 border-radius: 6px;
                 transition: transform 0.15s;
-                flex-shrink: 0;
             }
-            .rm-history-copy:hover {
+            .rm-history-del:hover, .rm-history-copy:hover {
                 transform: scale(1.2);
             }
         `;
@@ -274,8 +293,11 @@
                     <button id="rm-clear" type="button" title="Xóa link & dừng nhạc">✕</button>
                 </div>
                 <button id="rm-play" title="Phát / Tạm dừng">▶️</button>
+                <button id="rm-prev" title="Bài trước trong lịch sử">⏮️</button>
+                <button id="rm-next" title="Bài tiếp theo trong lịch sử">⏭️</button>
                 <button id="rm-reset" title="Phát lại từ đầu">🔄</button>
-                <button id="rm-loop" title="Lặp lại: Bật">🔁</button>
+                <button id="rm-loop" title="Lặp lại 1 bài">🔁</button>
+                <button id="rm-shuffle" title="Ngẫu nhiên tất cả lịch sử">🔀</button>
                 <div class="rm-vol-wrap">
                     <button id="rm-vol-btn" title="Âm lượng">🔊</button>
                     <div class="rm-vol-popup">
@@ -289,18 +311,21 @@
                 </div>
             </div>
             <video id="rm-media" style="display:none"></video>
-            <div id="rm-yt" style="display:none"></div>
+            <div id="rm-yt" style="position:fixed;width:1px;height:1px;opacity:0;pointer-events:none"></div><div id="rm-yt" style="display:none"></div>
             <iframe id="rm-sc" style="display:none" allow="autoplay"></iframe>
         `;
         document.body.appendChild(panel);
 
-        // 4. LOGIC PLAYLIST, LỊCH SỬ, CHỐNG GHI ĐÈ KHI RELOAD & ĐỒNG BỘ LOCALSTORAGE
+        // 4. LOGIC PLAYLIST, LỊCH SỬ, RANDOM & ĐỒNG BỘ LOCALSTORAGE
         const urlInput = document.getElementById("rm-url");
         const clearBtn = document.getElementById("rm-clear");
         const seekSlider = document.getElementById("rm-seek");
         const playBtn = document.getElementById("rm-play");
+        const prevBtn = document.getElementById("rm-prev");
+        const nextBtn = document.getElementById("rm-next");
         const resetBtn = document.getElementById("rm-reset");
         const loopBtn = document.getElementById("rm-loop");
+        const shuffleBtn = document.getElementById("rm-shuffle");
         const volWrap = panel.querySelector(".rm-vol-wrap");
         const volBtn = document.getElementById("rm-vol-btn");
         const volSlider = document.getElementById("rm-vol-slider");
@@ -315,11 +340,14 @@
         let pendingYt = null;
         let isYtPlaylist = false;
         let scWidget = null;
-        let isLoop = localStorage.getItem("music_loop") !== "false";
+        let isShuffle = localStorage.getItem("music_shuffle") === "true";
+        let isLoop = isShuffle
+            ? false
+            : localStorage.getItem("music_loop") !== "false";
         let currentUrl = "";
         let currentTitle = "";
         let isSeeking = false;
-        let isReadyToSave = false; // Khóa lưu cho tới khi nhạc thực sự bắt đầu chạy
+        let isReadyToSave = false;
 
         function getHistory() {
             try {
@@ -331,12 +359,24 @@
             }
         }
 
-        function saveToHistory(url, title) {
+        function saveToHistory(url, title, moveToTop = false) {
             if (!url) return;
             const displayTitle = (title || url).trim();
-            let list = getHistory().filter((item) => item.url !== url);
-            list.unshift({ url, title: displayTitle });
-            if (list.length > 15) list = list.slice(0, 15);
+            let list = getHistory();
+            const existingIdx = list.findIndex((item) => item.url === url);
+
+            if (existingIdx !== -1) {
+                if (moveToTop) {
+                    list.splice(existingIdx, 1);
+                    list.unshift({ url, title: displayTitle });
+                } else {
+                    list[existingIdx].title = displayTitle;
+                }
+            } else {
+                list.unshift({ url, title: displayTitle });
+            }
+
+            if (list.length > 100) list = list.slice(0, 100);
             localStorage.setItem("music_history", JSON.stringify(list));
             renderHistory();
         }
@@ -380,6 +420,29 @@
                 titleSpan.className = "rm-history-title";
                 titleSpan.textContent = item.title;
 
+                const actions = document.createElement("div");
+                actions.className = "rm-history-actions";
+
+                const delBtn = document.createElement("button");
+                delBtn.type = "button";
+                delBtn.className = "rm-history-del";
+                delBtn.title = "Xóa bài này khỏi lịch sử";
+                delBtn.textContent = "🗑️";
+                delBtn.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    const updated = getHistory().filter(
+                        (x) => x.url !== item.url,
+                    );
+                    localStorage.setItem(
+                        "music_history",
+                        JSON.stringify(updated),
+                    );
+                    renderHistory();
+                    if (updated.length === 0) {
+                        historyDropdown.classList.remove("open");
+                    }
+                });
+
                 const copyBtn = document.createElement("button");
                 copyBtn.type = "button";
                 copyBtn.className = "rm-history-copy";
@@ -396,12 +459,16 @@
                     localStorage.setItem("music_time", 0);
                     localStorage.setItem("music_index", 0);
                     localStorage.setItem("music_playing", "true");
+                    currentTitle = item.title;
                     urlInput.value = item.title;
-                    loadLink(item.url, 0, true, 0);
+                    urlInput.title = item.title;
+                    loadLink(item.url, 0, true, 0, false);
                 });
 
+                actions.appendChild(delBtn);
+                actions.appendChild(copyBtn);
                 row.appendChild(titleSpan);
-                row.appendChild(copyBtn);
+                row.appendChild(actions);
                 historyList.appendChild(row);
             });
         }
@@ -422,7 +489,7 @@
             urlInput.title = formatted;
             localStorage.setItem("music_title", formatted);
             toggleClearBtn();
-            saveToHistory(currentUrl, formatted);
+            saveToHistory(currentUrl, formatted, false);
         }
 
         function extractTitleFromUrl(link) {
@@ -451,18 +518,85 @@
             seekSlider.style.setProperty("--seek-pct", `${pct}%`);
         }
 
-        function updateLoopUI() {
-            loopBtn.style.opacity = isLoop ? "1" : "0.4";
-            loopBtn.title = isLoop ? "Lặp lại: Bật" : "Lặp lại: Tắt";
+        function updateModeButtonsUI() {
+            loopBtn.style.opacity = isLoop ? "1" : "0.35";
+            loopBtn.title = isLoop
+                ? "Lặp lại 1 bài: Bật"
+                : "Lặp lại 1 bài: Tắt";
+            shuffleBtn.style.opacity = isShuffle ? "1" : "0.35";
+            shuffleBtn.title = isShuffle
+                ? "Ngẫu nhiên tất cả lịch sử: Bật"
+                : "Ngẫu nhiên tất cả lịch sử: Tắt";
             media.loop = isLoop;
             if (ytReady && ytPlayer && ytPlayer.setLoop) {
                 ytPlayer.setLoop(isLoop);
             }
         }
-        updateLoopUI();
+        updateModeButtonsUI();
 
         function updateVolIcon(v) {
             volBtn.textContent = v === 0 ? "🔇" : v < 0.5 ? "🔉" : "🔊";
+        }
+
+        function playHistoryStep(delta) {
+            const items = getHistory();
+            if (!items.length) return;
+            const idx = items.findIndex((item) => item.url === currentUrl);
+            let nextIdx;
+            if (idx === -1) {
+                nextIdx = delta > 0 ? 0 : items.length - 1;
+            } else {
+                nextIdx = (idx + delta + items.length) % items.length;
+            }
+            const target = items[nextIdx];
+            localStorage.setItem("music_time", 0);
+            localStorage.setItem("music_index", 0);
+            localStorage.setItem("music_playing", "true");
+            currentTitle = target.title;
+            urlInput.value = target.title;
+            urlInput.title = target.title;
+            loadLink(target.url, 0, true, 0, false);
+        }
+
+        function playRandomFromHistory() {
+            const items = getHistory();
+            if (!items.length) {
+                playBtn.textContent = "▶️";
+                return;
+            }
+            const candidates =
+                items.length > 1
+                    ? items.filter((item) => item.url !== currentUrl)
+                    : items;
+            const pick =
+                candidates[Math.floor(Math.random() * candidates.length)];
+            localStorage.setItem("music_time", 0);
+            localStorage.setItem("music_index", 0);
+            localStorage.setItem("music_playing", "true");
+            currentTitle = pick.title;
+            urlInput.value = pick.title;
+            urlInput.title = pick.title;
+            loadLink(pick.url, 0, true, 0, false);
+        }
+
+        function handleTrackEnded() {
+            if (isShuffle) {
+                playRandomFromHistory();
+            } else if (isLoop) {
+                if (activeType === "yt" && ytReady && !isYtPlaylist) {
+                    ytPlayer.seekTo(0, true);
+                    ytPlayer.playVideo();
+                } else if (activeType === "sc" && scWidget) {
+                    scWidget.seekTo(0);
+                    scWidget.play();
+                    playBtn.textContent = "⏸️";
+                } else if (activeType === "media") {
+                    media.currentTime = 0;
+                    media.play().catch(() => {});
+                }
+            } else if (!isYtPlaylist) {
+                playBtn.textContent = "▶️";
+            }
         }
 
         function syncProgressAndSave() {
@@ -482,7 +616,6 @@
                 ytPlayer.getCurrentTime
             ) {
                 const state = ytPlayer.getPlayerState();
-                // Chỉ lưu khi đang chạy (1) hoặc chủ động tạm dừng (2), bỏ qua lúc đang tải (-1 / 3)
                 if (state !== 1 && state !== 2) return;
                 const cur = ytPlayer.getCurrentTime() || 0;
                 const dur = ytPlayer.getDuration ? ytPlayer.getDuration() : 0;
@@ -532,7 +665,10 @@
                 });
             }
             ytPlayer.setVolume(volSlider.value * 100);
-            if (!cfg.autoplay) {
+            if (cfg.autoplay) {
+                if (needUnmute) ytPlayer.mute();
+                ytPlayer.playVideo();
+            } else {
                 ytPlayer.pauseVideo();
                 isReadyToSave = true;
             }
@@ -540,8 +676,9 @@
 
         function createYtPlayer() {
             ytPlayer = new YT.Player("rm-yt", {
-                height: "0",
-                width: "0",
+                height: "1",
+                width: "1",
+                playerVars: { autoplay: 1, playsinline: 1 },
                 events: {
                     onReady: () => {
                         ytReady = true;
@@ -566,12 +703,7 @@
                             playBtn.textContent = "▶️";
                         }
                         if (e.data === 0) {
-                            if (!isYtPlaylist && isLoop) {
-                                ytPlayer.seekTo(0, true);
-                                ytPlayer.playVideo();
-                            } else if (!isLoop) {
-                                playBtn.textContent = "▶️";
-                            }
+                            handleTrackEnded();
                         }
                     },
                     onError: () => {
@@ -614,6 +746,7 @@
             startTime = 0,
             autoplay = true,
             startIndex = 0,
+            moveToTop = false,
         ) {
             stopAll();
             currentUrl = link;
@@ -628,7 +761,7 @@
                 return;
             }
             toggleClearBtn();
-            saveToHistory(link, currentTitle || link);
+            saveToHistory(link, currentTitle || link, moveToTop);
 
             const isYtDomain = /(?:youtube\.com|youtu\.be)/i.test(link);
             const listMatch = link.match(/[?&]list=([a-zA-Z0-9_-]+)/);
@@ -683,13 +816,7 @@
                         });
                     });
                     scWidget.bind(SC.Widget.Events.FINISH, () => {
-                        if (isLoop) {
-                            scWidget.seekTo(0);
-                            scWidget.play();
-                            playBtn.textContent = "⏸️";
-                        } else {
-                            playBtn.textContent = "▶️";
-                        }
+                        handleTrackEnded();
                     });
                 };
                 return;
@@ -734,13 +861,13 @@
             localStorage.setItem("music_playing", "true");
             toggleClearBtn();
             if (link) historyDropdown.classList.remove("open");
-            loadLink(link, 0, true, 0);
+            loadLink(link, 0, true, 0, true);
         });
 
         clearBtn.addEventListener("click", (e) => {
             e.stopPropagation();
             urlInput.value = "";
-            loadLink("", 0, false, 0);
+            loadLink("", 0, false, 0, false);
             urlInput.focus();
         });
 
@@ -790,6 +917,9 @@
             }
         };
 
+        prevBtn.onclick = () => playHistoryStep(-1);
+        nextBtn.onclick = () => playHistoryStep(1);
+
         resetBtn.onclick = () => {
             localStorage.setItem("music_time", 0);
             updateSeekUI(0, parseFloat(seekSlider.max));
@@ -811,8 +941,18 @@
 
         loopBtn.onclick = () => {
             isLoop = !isLoop;
+            if (isLoop) isShuffle = false;
             localStorage.setItem("music_loop", isLoop);
-            updateLoopUI();
+            localStorage.setItem("music_shuffle", isShuffle);
+            updateModeButtonsUI();
+        };
+
+        shuffleBtn.onclick = () => {
+            isShuffle = !isShuffle;
+            if (isShuffle) isLoop = false;
+            localStorage.setItem("music_shuffle", isShuffle);
+            localStorage.setItem("music_loop", isLoop);
+            updateModeButtonsUI();
         };
 
         volSlider.oninput = () => {
@@ -862,19 +1002,14 @@
         });
 
         media.onended = () => {
-            if (isLoop) {
-                media.currentTime = 0;
-                media.play().catch(() => {});
-            } else {
-                playBtn.textContent = "▶️";
-            }
+            handleTrackEnded();
         };
 
-        // Khôi phục nhạc khi vừa mở hoặc F5 trang Rubik
+        // Khôi phục nhạc khi mở hoặc F5 trang Rubik
         const savedVol = localStorage.getItem("music_vol");
         if (savedVol !== null) {
             volSlider.value = savedVol;
-            updateVolIcon(parseFloat(savedVol));
+            updateVolumeIcon(parseFloat(savedVol));
         }
 
         const savedUrl = localStorage.getItem("music_url");
@@ -886,24 +1021,27 @@
             urlInput.title = urlInput.value;
             toggleClearBtn();
 
+            let needUnmute = false;
             const shouldPlay =
                 localStorage.getItem("music_playing") !== "false";
+            if (shouldPlay) needUnmute = true;
+
             loadLink(
                 savedUrl,
                 parseFloat(localStorage.getItem("music_time")) || 0,
                 shouldPlay,
                 parseInt(localStorage.getItem("music_index"), 10) || 0,
+                false,
             );
 
-            // Nếu trình duyệt chặn tự phát khi F5, tự phát ngay cú chạm đầu tiên lên màn hình
             if (shouldPlay) {
                 const unlockAudio = () => {
-                    if (
-                        activeType === "yt" &&
-                        ytReady &&
-                        ytPlayer.getPlayerState() !== 1
-                    ) {
-                        ytPlayer.playVideo();
+                    if (activeType === "yt") {
+                        if (!ytReady) return; // Chưa tải xong YouTube thì giữ lại sự kiện
+                        ytPlayer.unMute();
+                        ytPlayer.setVolume(volSlider.value * 100);
+                        if (ytPlayer.getPlayerState() !== 1)
+                            ytPlayer.playVideo();
                     } else if (activeType === "media" && media.paused) {
                         media
                             .play()
@@ -916,10 +1054,10 @@
                         scWidget.play();
                         playBtn.textContent = "⏸️";
                     }
+                    needUnmute = false;
+                    document.removeEventListener("pointerdown", unlockAudio);
                 };
-                document.addEventListener("pointerdown", unlockAudio, {
-                    once: true,
-                });
+                document.addEventListener("pointerdown", unlockAudio);
             }
         }
 

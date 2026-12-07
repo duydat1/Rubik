@@ -13,7 +13,7 @@ btn.onclick = () => {
 };
 
 // =========================================
-// 2. TRÌNH PHÁT NHẠC NỀN (PLAYLIST, LỊCH SỬ RƠI XUỐNG, COPY, SEEK BAR TRÊN)
+// 2. TRÌNH PHÁT NHẠC NỀN
 // =========================================
 const audioUrl = document.getElementById("audio-url");
 const playPauseBtn = document.getElementById("play-pause-btn");
@@ -25,23 +25,45 @@ const volumeBtn = document.getElementById("volume-btn");
 const bgMedia = document.getElementById("bg-media");
 const scPlayer = document.getElementById("sc-player");
 
+// Tạo các nút điều khiển mới: ⏮️ ⏭️ (phải nút Play) và 🔀 (trái nút Loa)
+const prevBtn = document.createElement("button");
+prevBtn.id = "prev-btn";
+prevBtn.type = "button";
+prevBtn.title = "Bài trước trong lịch sử";
+prevBtn.textContent = "⏮️";
+
+const nextBtn = document.createElement("button");
+nextBtn.id = "next-btn";
+nextBtn.type = "button";
+nextBtn.title = "Bài tiếp theo trong lịch sử";
+nextBtn.textContent = "⏭️";
+
 let loopBtn = document.getElementById("loop-btn");
 if (!loopBtn) {
     loopBtn = document.createElement("button");
     loopBtn.id = "loop-btn";
+    loopBtn.type = "button";
     loopBtn.textContent = "🔁";
-    resetBtn.insertAdjacentElement("afterend", loopBtn);
 }
 
-// Bơm CSS: Seek bar trên cùng giữa -> Hàng điều khiển -> Danh sách bài cũ rơi xuống mượt
+const shuffleBtn = document.createElement("button");
+shuffleBtn.id = "shuffle-btn";
+shuffleBtn.type = "button";
+shuffleBtn.textContent = "🔀";
+
+// CSS giao diện
 const barStyle = document.createElement("style");
 barStyle.textContent = `
     .music-bar {
         flex-direction: column !important;
         align-items: stretch !important;
         gap: 6px !important;
-        padding: 8px 14px !important;
+        padding: 8px 12px !important;
+        width: 440px;
+        max-width: calc(100vw - 24px);
+        box-sizing: border-box;
     }
+    /* Thanh trượt nhỏ gọn căn giữa phía trên */
     #seek-slider {
         display: block;
         width: 86%;
@@ -60,16 +82,19 @@ barStyle.textContent = `
     }
     #seek-slider::-webkit-slider-thumb {
         -webkit-appearance: none;
-        width: 11px;
-        height: 11px;
+        width: 7px;
+        height: 7px;
         border-radius: 50%;
         background: #00d4ff;
         cursor: pointer;
-        box-shadow: 0 0 4px rgba(0, 0, 0, 0.4);
+        transition: transform 0.15s;
+    }
+    #seek-slider:hover::-webkit-slider-thumb {
+        transform: scale(1.3);
     }
     #seek-slider::-moz-range-thumb {
-        width: 11px;
-        height: 11px;
+        width: 7px;
+        height: 7px;
         border: none;
         border-radius: 50%;
         background: #00d4ff;
@@ -78,7 +103,7 @@ barStyle.textContent = `
     .music-top-row {
         display: flex;
         align-items: center;
-        gap: 8px;
+        gap: 4px;
         width: 100%;
     }
     .search-box-wrap {
@@ -90,7 +115,7 @@ barStyle.textContent = `
     }
     .search-box-wrap #audio-url {
         width: 100%;
-        padding: 6px 26px 6px 10px !important;
+        padding: 6px 24px 6px 10px !important;
     }
     #clear-btn {
         position: absolute;
@@ -115,24 +140,31 @@ barStyle.textContent = `
     body.dark #clear-btn {
         color: #f8fafc;
     }
-    #loop-btn {
+    #play-pause-btn, #prev-btn, #next-btn, #reset-btn, #loop-btn, #shuffle-btn, #volume-btn {
         background: transparent;
         border: none;
-        font-size: 18px;
+        font-size: 16px;
         cursor: pointer;
-        padding: 2px 6px;
+        padding: 3px 4px;
         transition: transform 0.15s, opacity 0.2s;
+        flex-shrink: 0;
     }
-    #loop-btn:hover {
+    #play-pause-btn:hover, #prev-btn:hover, #next-btn:hover,
+    #reset-btn:hover, #loop-btn:hover, #shuffle-btn:hover, #volume-btn:hover {
         transform: scale(1.15);
     }
-    .music-bar.expanded #loop-btn {
-        display: none;
+    .music-bar.expanded #prev-btn,
+    .music-bar.expanded #next-btn,
+    .music-bar.expanded #reset-btn,
+    .music-bar.expanded #loop-btn,
+    .music-bar.expanded #shuffle-btn,
+    .music-bar.expanded .volume-wrapper {
+        display: none !important;
     }
     .volume-popup {
         z-index: 20;
     }
-    /* Danh sách bài cũ thả xuống từ từ */
+    /* Danh sách lịch sử thả xuống từ từ */
     .history-dropdown {
         display: grid;
         grid-template-rows: 0fr;
@@ -157,13 +189,17 @@ barStyle.textContent = `
         overflow: hidden;
     }
     .history-list {
-        max-height: 195px;
+        max-height: 210px;
         overflow-y: auto;
+        scrollbar-width: none;
         display: flex;
         flex-direction: column;
         gap: 4px;
         padding-top: 6px;
         border-top: 1px solid rgba(255, 255, 255, 0.35);
+    }
+    .history-list::-webkit-scrollbar {
+        display: none;
     }
     body.dark .history-list {
         border-top-color: rgba(255, 255, 255, 0.15);
@@ -172,14 +208,14 @@ barStyle.textContent = `
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 8px;
+        gap: 6px;
         padding: 6px 10px;
         border-radius: 8px;
         background: rgba(255, 255, 255, 0.35);
         color: #0f172a;
         font-size: 12.5px;
         cursor: pointer;
-        transition: background 0.15s, transform 0.15s;
+        transition: background 0.15s;
     }
     .history-item:hover {
         background: rgba(255, 255, 255, 0.65);
@@ -199,23 +235,28 @@ barStyle.textContent = `
         text-overflow: ellipsis;
         text-align: left;
     }
-    .history-copy {
+    .history-actions {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        flex-shrink: 0;
+    }
+    .history-del, .history-copy {
         background: transparent;
         border: none;
         font-size: 14px;
         cursor: pointer;
-        padding: 2px 5px;
+        padding: 2px 4px;
         border-radius: 6px;
         transition: transform 0.15s;
-        flex-shrink: 0;
     }
-    .history-copy:hover {
+    .history-del:hover, .history-copy:hover {
         transform: scale(1.2);
     }
 `;
 document.head.appendChild(barStyle);
 
-// Sắp xếp lại DOM: Seek bar (trên cùng) -> Top row -> History dropdown (dưới cùng)
+// Sắp xếp lại DOM theo đúng thứ tự nút
 const seekSlider = document.createElement("input");
 seekSlider.id = "seek-slider";
 seekSlider.type = "range";
@@ -241,8 +282,11 @@ searchWrap.appendChild(clearBtn);
 
 topRow.appendChild(searchWrap);
 topRow.appendChild(playPauseBtn);
+topRow.appendChild(prevBtn);
+topRow.appendChild(nextBtn);
 topRow.appendChild(resetBtn);
 topRow.appendChild(loopBtn);
+topRow.appendChild(shuffleBtn);
 topRow.appendChild(volumeWrapper);
 
 const historyDropdown = document.createElement("div");
@@ -254,16 +298,18 @@ musicBar.insertBefore(seekSlider, musicBar.firstChild);
 seekSlider.insertAdjacentElement("afterend", topRow);
 topRow.insertAdjacentElement("afterend", historyDropdown);
 
-let activeType = null; // 'yt' | 'sc' | 'media'
+let activeType = null;
 let ytPlayer = null;
 let ytReady = false;
 let pendingYt = null;
 let isYtPlaylist = false;
 let scWidget = null;
-let isLoop = localStorage.getItem("music_loop") !== "false";
+let isShuffle = localStorage.getItem("music_shuffle") === "true";
+let isLoop = isShuffle ? false : localStorage.getItem("music_loop") !== "false";
 let currentUrl = "";
 let currentTitle = "";
 let isSeeking = false;
+let isReadyToSave = false;
 
 function getHistory() {
     try {
@@ -273,12 +319,24 @@ function getHistory() {
     }
 }
 
-function saveToHistory(url, title) {
+function saveToHistory(url, title, moveToTop = false) {
     if (!url) return;
     const displayTitle = (title || url).trim();
-    let list = getHistory().filter((item) => item.url !== url);
-    list.unshift({ url, title: displayTitle });
-    if (list.length > 15) list = list.slice(0, 15);
+    let list = getHistory();
+    const existingIdx = list.findIndex((item) => item.url === url);
+
+    if (existingIdx !== -1) {
+        if (moveToTop) {
+            list.splice(existingIdx, 1);
+            list.unshift({ url, title: displayTitle });
+        } else {
+            list[existingIdx].title = displayTitle;
+        }
+    } else {
+        list.unshift({ url, title: displayTitle });
+    }
+
+    if (list.length > 100) list = list.slice(0, 100);
     localStorage.setItem("music_history", JSON.stringify(list));
     renderHistory();
 }
@@ -322,6 +380,24 @@ function renderHistory() {
         titleSpan.className = "history-title";
         titleSpan.textContent = item.title;
 
+        const actions = document.createElement("div");
+        actions.className = "history-actions";
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "history-del";
+        delBtn.title = "Xóa bài này khỏi lịch sử";
+        delBtn.textContent = "🗑️";
+        delBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const updated = getHistory().filter((x) => x.url !== item.url);
+            localStorage.setItem("music_history", JSON.stringify(updated));
+            renderHistory();
+            if (updated.length === 0) {
+                historyDropdown.classList.remove("open");
+            }
+        });
+
         const copyBtn = document.createElement("button");
         copyBtn.type = "button";
         copyBtn.className = "history-copy";
@@ -337,12 +413,17 @@ function renderHistory() {
             musicBar.classList.remove("expanded");
             localStorage.setItem("music_time", 0);
             localStorage.setItem("music_index", 0);
+            localStorage.setItem("music_playing", "true");
+            currentTitle = item.title;
             audioUrl.value = item.title;
-            loadLink(item.url, 0, true, 0);
+            audioUrl.title = item.title;
+            loadLink(item.url, 0, true, 0, false);
         });
 
+        actions.appendChild(delBtn);
+        actions.appendChild(copyBtn);
         row.appendChild(titleSpan);
-        row.appendChild(copyBtn);
+        row.appendChild(actions);
         historyList.appendChild(row);
     });
 }
@@ -362,7 +443,7 @@ function setSongTitle(title) {
     audioUrl.title = formatted;
     localStorage.setItem("music_title", formatted);
     toggleClearBtn();
-    saveToHistory(currentUrl, formatted);
+    saveToHistory(currentUrl, formatted, false);
 }
 
 function extractTitleFromUrl(link) {
@@ -389,22 +470,86 @@ function updateSeekUI(current, duration) {
     seekSlider.style.setProperty("--seek-pct", `${pct}%`);
 }
 
-function updateLoopUI() {
-    loopBtn.style.opacity = isLoop ? "1" : "0.4";
-    loopBtn.title = isLoop ? "Lặp lại: Bật" : "Lặp lại: Tắt";
+function updateModeButtonsUI() {
+    loopBtn.style.opacity = isLoop ? "1" : "0.35";
+    loopBtn.title = isLoop ? "Lặp lại 1 bài: Bật" : "Lặp lại 1 bài: Tắt";
+    shuffleBtn.style.opacity = isShuffle ? "1" : "0.35";
+    shuffleBtn.title = isShuffle
+        ? "Ngẫu nhiên tất cả lịch sử: Bật"
+        : "Ngẫu nhiên tất cả lịch sử: Tắt";
     bgMedia.loop = isLoop;
     if (ytReady && ytPlayer && ytPlayer.setLoop) {
         ytPlayer.setLoop(isLoop);
     }
 }
-updateLoopUI();
+updateModeButtonsUI();
 
 function updateVolumeIcon(vol) {
     volumeBtn.textContent = vol === 0 ? "🔇" : vol < 0.5 ? "🔉" : "🔊";
 }
 
+function playHistoryStep(delta) {
+    const items = getHistory();
+    if (!items.length) return;
+    const idx = items.findIndex((item) => item.url === currentUrl);
+    let nextIdx;
+    if (idx === -1) {
+        nextIdx = delta > 0 ? 0 : items.length - 1;
+    } else {
+        nextIdx = (idx + delta + items.length) % items.length;
+    }
+    const target = items[nextIdx];
+    localStorage.setItem("music_time", 0);
+    localStorage.setItem("music_index", 0);
+    localStorage.setItem("music_playing", "true");
+    currentTitle = target.title;
+    audioUrl.value = target.title;
+    audioUrl.title = target.title;
+    loadLink(target.url, 0, true, 0, false);
+}
+
+function playRandomFromHistory() {
+    const items = getHistory();
+    if (!items.length) {
+        playPauseBtn.textContent = "▶️";
+        return;
+    }
+    const candidates =
+        items.length > 1
+            ? items.filter((item) => item.url !== currentUrl)
+            : items;
+    const pick = candidates[Math.floor(Math.random() * candidates.length)];
+    localStorage.setItem("music_time", 0);
+    localStorage.setItem("music_index", 0);
+    localStorage.setItem("music_playing", "true");
+    currentTitle = pick.title;
+    audioUrl.value = pick.title;
+    audioUrl.title = pick.title;
+    loadLink(pick.url, 0, true, 0, false);
+}
+
+function handleTrackEnded() {
+    if (isShuffle) {
+        playRandomFromHistory();
+    } else if (isLoop) {
+        if (activeType === "yt" && ytReady && !isYtPlaylist) {
+            ytPlayer.seekTo(0, true);
+            ytPlayer.playVideo();
+        } else if (activeType === "sc" && scWidget) {
+            scWidget.seekTo(0);
+            scWidget.play();
+            playPauseBtn.textContent = "⏸️";
+        } else if (activeType === "media") {
+            bgMedia.currentTime = 0;
+            bgMedia.play().catch(() => {});
+        }
+    } else if (!isYtPlaylist) {
+        playPauseBtn.textContent = "▶️";
+    }
+}
+
 function syncProgressAndSave() {
-    if (!currentUrl) return;
+    if (!currentUrl || !isReadyToSave) return;
     localStorage.setItem("music_url", currentUrl);
     localStorage.setItem("music_vol", volumeSlider.value);
 
@@ -415,11 +560,13 @@ function syncProgressAndSave() {
         localStorage.setItem("music_time", cur);
         localStorage.setItem("music_playing", !bgMedia.paused);
     } else if (activeType === "yt" && ytReady && ytPlayer.getCurrentTime) {
+        const state = ytPlayer.getPlayerState();
+        if (state !== 1 && state !== 2) return;
         const cur = ytPlayer.getCurrentTime() || 0;
         const dur = ytPlayer.getDuration ? ytPlayer.getDuration() : 0;
         updateSeekUI(cur, dur);
         localStorage.setItem("music_time", cur);
-        localStorage.setItem("music_playing", ytPlayer.getPlayerState() === 1);
+        localStorage.setItem("music_playing", state === 1);
         if (isYtPlaylist && ytPlayer.getPlaylistIndex) {
             localStorage.setItem("music_index", ytPlayer.getPlaylistIndex());
         }
@@ -459,7 +606,10 @@ function startYoutube(cfg) {
         });
     }
     ytPlayer.setVolume(volumeSlider.value * 100);
-    if (!cfg.autoplay) ytPlayer.pauseVideo();
+    if (!cfg.autoplay) {
+        ytPlayer.pauseVideo();
+        isReadyToSave = true;
+    }
 }
 
 window.onYouTubeIframeAPIReady = () => {
@@ -480,15 +630,16 @@ window.onYouTubeIframeAPIReady = () => {
                         ytPlayer.getVideoData && ytPlayer.getVideoData().title;
                     if (ytTitle) setSongTitle(ytTitle);
                 }
-                if (e.data === 1) playPauseBtn.textContent = "⏸️";
-                if (e.data === 2) playPauseBtn.textContent = "▶️";
+                if (e.data === 1) {
+                    isReadyToSave = true;
+                    playPauseBtn.textContent = "⏸️";
+                }
+                if (e.data === 2) {
+                    isReadyToSave = true;
+                    playPauseBtn.textContent = "▶️";
+                }
                 if (e.data === 0) {
-                    if (!isYtPlaylist && isLoop) {
-                        ytPlayer.seekTo(0, true);
-                        ytPlayer.playVideo();
-                    } else if (!isLoop) {
-                        playPauseBtn.textContent = "▶️";
-                    }
+                    handleTrackEnded();
                 }
             },
             onError: () => {
@@ -508,6 +659,7 @@ scScript.src = "https://w.soundcloud.com/player/api.js";
 document.head.appendChild(scScript);
 
 function stopAll() {
+    isReadyToSave = false;
     bgMedia.pause();
     bgMedia.removeAttribute("src");
     bgMedia.load();
@@ -520,7 +672,13 @@ function stopAll() {
     updateSeekUI(0, 0);
 }
 
-function loadLink(link, startTime = 0, autoplay = true, startIndex = 0) {
+function loadLink(
+    link,
+    startTime = 0,
+    autoplay = true,
+    startIndex = 0,
+    moveToTop = false,
+) {
     stopAll();
     currentUrl = link;
     if (!link) {
@@ -534,9 +692,8 @@ function loadLink(link, startTime = 0, autoplay = true, startIndex = 0) {
         return;
     }
     toggleClearBtn();
-    saveToHistory(link, currentTitle || link);
+    saveToHistory(link, currentTitle || link, moveToTop);
 
-    // 1. YouTube (hỗ trợ cả link Playlist ?list=... lẫn link Video lẻ)
     const isYtDomain = /(?:youtube\.com|youtu\.be)/i.test(link);
     const listMatch = link.match(/[?&]list=([a-zA-Z0-9_-]+)/);
     const vidMatch = link.match(
@@ -565,11 +722,10 @@ function loadLink(link, startTime = 0, autoplay = true, startIndex = 0) {
         return;
     }
 
-    // 2. SoundCloud (hỗ trợ cả track lẻ lẫn playlist /sets/)
     if (link.includes("soundcloud.com/")) {
         activeType = "sc";
-        scPlayer.src = `https://w.soundcloud.com/player/?url=${encodeURIComponent(link)}&auto_play=${autoplay}`;
-        scPlayer.onload = () => {
+        scFrame.src = `https://w.soundcloud.com/player/?url=${encodeURIComponent(link)}&auto_play=${autoplay}`;
+        scFrame.onload = () => {
             if (!window.SC) return;
             scWidget = SC.Widget(scPlayer);
             scWidget.bind(SC.Widget.Events.READY, () => {
@@ -582,26 +738,21 @@ function loadLink(link, startTime = 0, autoplay = true, startIndex = 0) {
                     scWidget.play();
                     playPauseBtn.textContent = "⏸️";
                 }
+                isReadyToSave = true;
             });
             scWidget.bind(SC.Widget.Events.PLAY, () => {
+                isReadyToSave = true;
                 scWidget.getCurrentSound((sound) => {
                     if (sound && sound.title) setSongTitle(sound.title);
                 });
             });
             scWidget.bind(SC.Widget.Events.FINISH, () => {
-                if (isLoop) {
-                    scWidget.seekTo(0);
-                    scWidget.play();
-                    playPauseBtn.textContent = "⏸️";
-                } else {
-                    playPauseBtn.textContent = "▶️";
-                }
+                handleTrackEnded();
             });
         };
         return;
     }
 
-    // 3. File media trực tiếp (.mp3, .mp4, .wav...)
     activeType = "media";
     bgMedia.src = link;
     bgMedia.loop = isLoop;
@@ -615,22 +766,15 @@ function loadLink(link, startTime = 0, autoplay = true, startIndex = 0) {
             bgMedia
                 .play()
                 .then(() => {
+                    isReadyToSave = true;
                     playPauseBtn.textContent = "⏸️";
                     setSongTitle(extractTitleFromUrl(link));
                 })
                 .catch(() => {
                     setSongTitle(extractTitleFromUrl(link));
-                    const resumeOnce = () => {
-                        bgMedia
-                            .play()
-                            .then(() => (playPauseBtn.textContent = "⏸️"))
-                            .catch(() => {});
-                    };
-                    document.addEventListener("click", resumeOnce, {
-                        once: true,
-                    });
                 });
         } else {
+            isReadyToSave = true;
             setSongTitle(extractTitleFromUrl(link));
         }
     };
@@ -646,15 +790,16 @@ audioUrl.addEventListener("input", () => {
     localStorage.removeItem("music_title");
     localStorage.setItem("music_time", 0);
     localStorage.setItem("music_index", 0);
+    localStorage.setItem("music_playing", "true");
     toggleClearBtn();
     if (link) historyDropdown.classList.remove("open");
-    loadLink(link, 0, true, 0);
+    loadLink(link, 0, true, 0, true);
 });
 
 clearBtn.addEventListener("click", (e) => {
     e.stopPropagation();
     audioUrl.value = "";
-    loadLink("", 0, false, 0);
+    loadLink("", 0, false, 0, false);
     audioUrl.focus();
 });
 
@@ -680,8 +825,9 @@ seekSlider.addEventListener("change", () => {
 
 playPauseBtn.onclick = () => {
     if (activeType === "yt" && ytReady) {
-        if (ytPlayer.getPlayerState() === 1) ytPlayer.pauseVideo();
-        else ytPlayer.playVideo();
+        ytPlayer.getPlayerState() === 1
+            ? ytPlayer.pauseVideo()
+            : ytPlayer.playVideo();
     } else if (activeType === "sc" && scWidget) {
         scWidget.isPaused((paused) => {
             if (paused) {
@@ -696,7 +842,10 @@ playPauseBtn.onclick = () => {
         if (bgMedia.paused) {
             bgMedia
                 .play()
-                .then(() => (playPauseBtn.textContent = "⏸️"))
+                .then(() => {
+                    isReadyToSave = true;
+                    playPauseBtn.textContent = "⏸️";
+                })
                 .catch(() => {});
         } else {
             bgMedia.pause();
@@ -704,6 +853,9 @@ playPauseBtn.onclick = () => {
         }
     }
 };
+
+prevBtn.onclick = () => playHistoryStep(-1);
+nextBtn.onclick = () => playHistoryStep(1);
 
 resetBtn.onclick = () => {
     localStorage.setItem("music_time", 0);
@@ -726,8 +878,18 @@ resetBtn.onclick = () => {
 
 loopBtn.onclick = () => {
     isLoop = !isLoop;
+    if (isLoop) isShuffle = false;
     localStorage.setItem("music_loop", isLoop);
-    updateLoopUI();
+    localStorage.setItem("music_shuffle", isShuffle);
+    updateModeButtonsUI();
+};
+
+shuffleBtn.onclick = () => {
+    isShuffle = !isShuffle;
+    if (isShuffle) isLoop = false;
+    localStorage.setItem("music_shuffle", isShuffle);
+    localStorage.setItem("music_loop", isLoop);
+    updateModeButtonsUI();
 };
 
 volumeSlider.oninput = () => {
@@ -739,7 +901,6 @@ volumeSlider.oninput = () => {
     localStorage.setItem("music_vol", vol);
 };
 
-// Bấm vào ô tìm kiếm -> mở rộng thanh + thả danh sách bài cũ xuống từ từ
 audioUrl.addEventListener("focus", () => {
     musicBar.classList.add("expanded");
     if (getHistory().length > 0) {
@@ -773,12 +934,7 @@ document.addEventListener("click", (e) => {
 });
 
 bgMedia.onended = () => {
-    if (isLoop) {
-        bgMedia.currentTime = 0;
-        bgMedia.play().catch(() => {});
-    } else {
-        playPauseBtn.textContent = "▶️";
-    }
+    handleTrackEnded();
 };
 
 // Khôi phục trạng thái khi tải trang
@@ -796,10 +952,37 @@ if (savedUrl) {
     audioUrl.value = savedTitle || savedUrl;
     audioUrl.title = audioUrl.value;
     toggleClearBtn();
+
+    const shouldPlay = localStorage.getItem("music_playing") !== "false";
     loadLink(
         savedUrl,
         parseFloat(localStorage.getItem("music_time")) || 0,
-        localStorage.getItem("music_playing") !== "false",
+        shouldPlay,
         parseInt(localStorage.getItem("music_index"), 10) || 0,
+        false,
     );
+
+    if (shouldPlay) {
+        const unlockAudio = () => {
+            if (
+                activeType === "yt" &&
+                ytReady &&
+                ytPlayer.getPlayerState() !== 1
+            ) {
+                ytPlayer.playVideo();
+            } else if (activeType === "media" && bgMedia.paused) {
+                bgMedia
+                    .play()
+                    .then(() => {
+                        isReadyToSave = true;
+                        playPauseBtn.textContent = "⏸️";
+                    })
+                    .catch(() => {});
+            } else if (activeType === "sc" && scWidget) {
+                scWidget.play();
+                playPauseBtn.textContent = "⏸️";
+            }
+        };
+        document.addEventListener("pointerdown", unlockAudio, { once: true });
+    }
 }

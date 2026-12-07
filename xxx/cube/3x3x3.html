@@ -1,0 +1,871 @@
+<!doctype html>
+<html lang="vi">
+    <head>
+        <meta charset="UTF-8" />
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+        />
+        <title>Rubik 3×3×3 3D</title>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap"
+            rel="stylesheet"
+        />
+        <script src="../../rubik_sound.js" defer></script>
+        <link rel="stylesheet" href="rubik_cube.css" />
+    </head>
+    <body class="flex flex-col min-h-screen">
+        <!-- Confetti Canvas -->
+        <canvas id="confetti-canvas"></canvas>
+
+        <!-- Top Header -->
+        <header
+            class="w-full px-4 sm:px-6 py-2.5 border-b border-slate-800/80 bg-slate-950/70 backdrop-blur-md sticky top-0 z-30"
+        >
+            <div
+                class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-3"
+            >
+                <div class="flex items-center gap-3">
+                    <!-- Mini Grid Icon -->
+                    <div
+                        class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500/20 to-indigo-500/25 border border-sky-400/35 flex items-center justify-center shadow-lg"
+                    >
+                        <img
+                            src="../../svg/3x3x3.svg"
+                            width="22"
+                            height="22"
+                            alt="Rubik 3x3x3"
+                        />
+                    </div>
+                    <div>
+                        <h1
+                            class="text-base sm:text-lg font-extrabold tracking-tight text-white leading-tight"
+                        >
+                            RUBIK 3×3×3 <span class="text-sky-400">3D</span>
+                        </h1>
+                        <p
+                            class="text-[11px] sm:text-xs text-slate-400 hidden sm:block"
+                        >
+                            26 khối vỏ 60FPS • Camera xoay tự do 360° • Tự động
+                            lưu tiến độ
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button
+                        id="btn-header-focus"
+                        class="btn-game px-3 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/45 text-xs sm:text-sm font-semibold text-sky-200 flex items-center gap-1.5"
+                        title="Phóng to toàn màn hình chỉ nhìn thấy Rubik (Phím F)"
+                    >
+                        <span>⛶</span><span>Chỉ nhìn Rubik</span>
+                    </button>
+                    <button
+                        id="btn-manual-modal"
+                        class="btn-game px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-medium text-slate-200 flex items-center gap-1.5"
+                    >
+                        <span>📖</span
+                        ><span class="hidden sm:inline">Hướng dẫn</span>
+                    </button>
+                    <button
+                        id="btn-sound"
+                        class="btn-game px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-medium text-slate-200 flex items-center gap-1.5"
+                        title="Bật/Tắt âm thanh"
+                    >
+                        <span id="sound-icon">🔊</span>
+                        <span class="hidden sm:inline" id="sound-label"
+                            >Âm thanh</span
+                        >
+                    </button>
+                    <button
+                        id="btn-reset-camera"
+                        class="btn-game px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-medium text-slate-200"
+                        title="Đặt lại góc nhìn mặc định"
+                    >
+                        👁️
+                        <span class="hidden sm:inline">Đặt lại góc nhìn</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Restored Session Banner (Hidden by default) -->
+        <div
+            id="restored-banner"
+            class="hidden w-full bg-gradient-to-r from-amber-500/20 via-sky-500/20 to-indigo-500/20 border-b border-sky-400/30 px-4 py-2.5"
+        >
+            <div
+                class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm"
+            >
+                <div class="flex items-center gap-2 text-sky-100">
+                    <span class="text-base">💾</span>
+                    <span
+                        ><b>Đã khôi phục ván đang giải dở!</b> Vị trí khối Rubik
+                        3×3×3, thời gian và số bước của bạn đã được giữ
+                        nguyên.</span
+                    >
+                </div>
+                <button
+                    id="btn-banner-resume"
+                    class="btn-game px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs shadow-md"
+                >
+                    ▶ Tiếp tục giải ngay
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Workspace -->
+        <main
+            class="flex-1 w-full max-w-[1440px] mx-auto p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4"
+        >
+            <!-- Left Column: 3D Stage + Layer Controls -->
+            <section
+                id="left-column"
+                class="lg:col-span-7 xl:col-span-8 flex flex-col gap-3.5"
+            >
+                <!-- 3D Viewport Card -->
+                <div
+                    id="viewport-card"
+                    class="glass-panel rounded-2xl p-2 sm:p-3 flex flex-col relative flex-1 min-h-[430px] lg:min-h-[580px]"
+                >
+                    <!-- Top Overlay Bar (Tự động xuống dòng khi màn hình nhỏ, không đè nhau) -->
+                    <div
+                        class="absolute top-3 left-3 right-3 sm:top-4 sm:left-4 sm:right-4 z-30 flex flex-wrap items-start justify-between gap-2 pointer-events-none"
+                    >
+                        <!-- Cụm trạng thái bên trái -->
+                        <div
+                            class="flex flex-wrap items-center gap-1.5 sm:gap-2"
+                        >
+                            <span
+                                id="status-badge"
+                                class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 backdrop-blur-md"
+                            >
+                                Đã hoàn thành
+                            </span>
+                            <span
+                                id="mode-badge"
+                                class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-800/80 text-slate-300 border border-slate-700/80 backdrop-blur-md"
+                            >
+                                Mode: Tự giải
+                            </span>
+                            <!-- Mini live timer (luôn hiện cạnh Mode) & moves badge (hiện thêm khi Focus Mode) -->
+                            <span
+                                id="focus-stats-badge"
+                                class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono-num font-bold bg-slate-900/85 text-sky-300 border border-sky-500/35 backdrop-blur-md"
+                            >
+                                <span
+                                    >🕛
+                                    <span id="focus-timer-text"
+                                        >00:00.00</span
+                                    ></span
+                                >
+                                <span class="focus-only items-center gap-2">
+                                    <span class="text-slate-600">|</span>
+                                    <span class="text-emerald-300"
+                                        >👤
+                                        <span id="focus-moves-text"
+                                            >0</span
+                                        ></span
+                                    >
+                                </span>
+                            </span>
+                            <span
+                                id="save-indicator"
+                                class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-900/75 text-slate-400 border border-slate-700/60 backdrop-blur-md hidden"
+                            >
+                                💾 Đã lưu
+                            </span>
+                        </div>
+
+                        <!-- Cụm nút Zoom & Focus bên phải -->
+                        <div
+                            class="flex flex-wrap items-center justify-end gap-1.5 ml-auto pointer-events-auto"
+                        >
+                            <button
+                                id="btn-focus-undo"
+                                class="focus-only btn-game w-8 h-8 rounded-xl bg-slate-900/85 hover:bg-slate-800 border border-slate-700/80 text-slate-200 items-center justify-center text-xs backdrop-blur-md"
+                                title="Hoàn tác bước vừa xoay"
+                            >
+                                ↩️
+                            </button>
+                            <button
+                                id="btn-focus-pause"
+                                class="focus-only btn-game w-8 h-8 rounded-xl bg-slate-900/85 hover:bg-slate-800 border border-slate-700/80 text-slate-200 items-center justify-center text-xs backdrop-blur-md"
+                                title="Tạm dừng / Tiếp tục"
+                            >
+                                ⏸️
+                            </button>
+                            <button
+                                id="btn-focus-cam-reset"
+                                class="focus-only btn-game w-8 h-8 rounded-xl bg-slate-900/85 hover:bg-slate-800 border border-slate-700/80 text-slate-200 items-center justify-center text-xs backdrop-blur-md"
+                                title="Đặt lại góc nhìn"
+                            >
+                                👁️
+                            </button>
+                            <div
+                                class="flex items-center rounded-xl bg-slate-900/85 border border-slate-700/80 backdrop-blur-md overflow-hidden"
+                            >
+                                <button
+                                    id="btn-zoom-out"
+                                    class="btn-game px-2.5 py-1.5 hover:bg-slate-800 text-slate-200 font-bold text-xs sm:text-sm leading-none"
+                                    title="Thu nhỏ góc nhìn"
+                                >
+                                    −
+                                </button>
+                                <div class="w-px h-4 bg-slate-700/80"></div>
+                                <button
+                                    id="btn-zoom-in"
+                                    class="btn-game px-2.5 py-1.5 hover:bg-slate-800 text-slate-200 font-bold text-xs sm:text-sm leading-none"
+                                    title="Phóng to góc nhìn"
+                                >
+                                    +
+                                </button>
+                            </div>
+                            <button
+                                id="btn-toggle-focus"
+                                class="btn-game w-8 h-8 rounded-xl bg-sky-500/25 hover:bg-sky-500/40 border border-sky-400/50 text-sky-100 font-bold text-xs backdrop-blur-md flex items-center justify-center shadow-lg"
+                                title="Bật/Tắt chế độ chỉ nhìn thấy Rubik (Phím F hoặc Esc)"
+                            >
+                                <span id="focus-btn-icon">⛶</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Pause Overlay on Canvas -->
+                    <div
+                        id="pause-overlay"
+                        class="hidden absolute inset-2 sm:inset-3 z-20 rounded-xl bg-slate-950/70 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center border border-sky-500/30"
+                    >
+                        <div class="text-4xl mb-2">⏸️</div>
+                        <h3
+                            class="text-lg sm:text-xl font-extrabold text-white"
+                        >
+                            Đã tạm dừng & Đã lưu tiến độ
+                        </h3>
+                        <p
+                            class="text-xs sm:text-sm text-slate-300 mt-1.5 max-w-md"
+                        >
+                            Đồng hồ đã dừng và toàn bộ trạng thái khối Rubik
+                            3×3×3 đã được lưu tự động. Bạn có thể đóng trang web
+                            và quay lại giải tiếp bất cứ lúc nào!
+                        </p>
+                        <button
+                            id="btn-overlay-resume"
+                            class="btn-game mt-4 px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/25"
+                        >
+                            ▶ Tiếp tục giải
+                        </button>
+                    </div>
+
+                    <!-- Mouse Hint Bottom -->
+                    <div
+                        class="absolute bottom-4 left-4 right-4 z-10 flex flex-wrap items-center justify-between gap-2 pointer-events-none"
+                    >
+                        <div
+                            class="px-3 py-1.5 rounded-xl bg-slate-950/75 border border-slate-800/80 text-[11px] sm:text-xs text-slate-300 backdrop-blur-md"
+                        >
+                            <b>Kéo trên ô màu</b> để xoay lớp •
+                            <b>Kéo nền trống / Chuột phải</b> xoay 360° tự do •
+                            <b>Cuộn</b> để zoom • <b>Phím F</b> chỉ nhìn Rubik
+                        </div>
+                    </div>
+
+                    <!-- Three.js Container -->
+                    <div
+                        id="canvas-container"
+                        class="flex-1 w-full rounded-xl overflow-hidden"
+                    ></div>
+                </div>
+
+                <!-- NxNxN Layer Control Bar -->
+                <div
+                    id="layer-control-card"
+                    class="glass-panel rounded-2xl p-3 sm:p-4"
+                >
+                    <div
+                        class="flex flex-wrap items-center justify-between gap-2 mb-3"
+                    >
+                        <h2
+                            class="text-xs font-bold uppercase tracking-wider text-slate-400"
+                        >
+                            Bảng điều khiển xoay lớp 3×3×3 (Di chuột vào số lớp
+                            để xem nổi bật)
+                        </h2>
+                        <div class="flex items-center gap-1.5">
+                            <button
+                                id="btn-undo"
+                                class="btn-game px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 flex items-center gap-1"
+                            >
+                                ↩️ Hoàn tác
+                            </button>
+                        </div>
+                    </div>
+
+                    <div
+                        class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3"
+                    >
+                        <!-- Axis Selector -->
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <span class="text-xs text-slate-400 mr-1"
+                                >Trục:</span
+                            >
+                            <button
+                                data-axis="x"
+                                class="axis-btn btn-game px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-800/90 text-xs font-bold text-slate-200"
+                            >
+                                X (Trái→Phải)
+                            </button>
+                            <button
+                                data-axis="y"
+                                class="axis-btn axis-btn-active btn-game px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-800/90 text-xs font-bold text-slate-200"
+                            >
+                                Y (Dưới→Trên)
+                            </button>
+                            <button
+                                data-axis="z"
+                                class="axis-btn btn-game px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-800/90 text-xs font-bold text-slate-200"
+                            >
+                                Z (Sau→Trước)
+                            </button>
+                        </div>
+
+                        <!-- N Layer Buttons -->
+                        <div
+                            id="layer-buttons"
+                            class="grid gap-1 flex-1"
+                            style="
+                                grid-template-columns: repeat(
+                                    3,
+                                    minmax(0, 1fr)
+                                );
+                            "
+                        >
+                            <!-- Generated by JS: 1..N -->
+                        </div>
+
+                        <!-- Rotate CW / CCW Buttons -->
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button
+                                id="btn-rot-ccw"
+                                class="btn-game flex-1 sm:flex-none px-3 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/40 text-sky-300 font-bold text-xs"
+                            >
+                                ↺ Ngược chiều
+                            </button>
+                            <button
+                                id="btn-rot-cw"
+                                class="btn-game flex-1 sm:flex-none px-3 py-1.5 rounded-lg bg-indigo-500/25 hover:bg-indigo-500/40 border border-indigo-400/40 text-indigo-200 font-bold text-xs"
+                            >
+                                ↻ Thuận chiều
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Column: Dashboard, Actions, Guide, Records -->
+            <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-3.5">
+                <!-- Timer & Counters Card -->
+                <div class="glass-panel rounded-2xl p-4">
+                    <div class="grid grid-cols-3 gap-2.5">
+                        <div
+                            class="col-span-3 sm:col-span-1 rounded-xl bg-slate-900/85 border border-slate-800 p-2.5 text-center"
+                        >
+                            <div
+                                class="text-[10px] font-semibold uppercase tracking-wider text-slate-400"
+                            >
+                                Thời gian
+                            </div>
+                            <div
+                                id="timer-display"
+                                class="font-mono-num text-xl sm:text-lg xl:text-xl font-bold text-sky-400 mt-0.5"
+                            >
+                                00:00.00
+                            </div>
+                        </div>
+                        <div
+                            class="rounded-xl bg-slate-900/85 border border-slate-800 p-2.5 text-center"
+                        >
+                            <div
+                                class="text-[10px] font-semibold uppercase tracking-wider text-slate-400"
+                            >
+                                👤 Người chơi
+                            </div>
+                            <div
+                                id="player-moves-display"
+                                class="font-mono-num text-xl font-bold text-emerald-400 mt-0.5"
+                            >
+                                0
+                            </div>
+                        </div>
+                        <div
+                            class="rounded-xl bg-slate-900/85 border border-slate-800 p-2.5 text-center"
+                        >
+                            <div
+                                class="text-[10px] font-semibold uppercase tracking-wider text-slate-400"
+                            >
+                                🤖 Bước AI
+                            </div>
+                            <div
+                                id="ai-moves-display"
+                                class="font-mono-num text-xl font-bold text-indigo-400 mt-0.5"
+                            >
+                                0
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pause / Resume Prominent Button -->
+                    <div class="mt-3">
+                        <button
+                            id="btn-pause-timer"
+                            class="btn-game w-full py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/80 text-white font-bold text-sm flex items-center justify-center gap-2"
+                        >
+                            <span>⏸️</span> <span>Tạm dừng & Lưu tiến độ</span>
+                        </button>
+                    </div>
+
+                    <!-- Scramble Settings + Primary Actions -->
+                    <div class="mt-3 pt-3 border-t border-slate-800/80">
+                        <div
+                            class="flex items-center justify-between text-xs text-slate-400 mb-2"
+                        >
+                            <span>Số bước xáo trộn:</span>
+                            <div
+                                class="flex items-center gap-1"
+                                id="scramble-count-group"
+                            >
+                                <button
+                                    data-count="15"
+                                    class="scramble-cnt-btn px-2 py-0.5 rounded-md bg-sky-500 text-slate-950 font-bold"
+                                >
+                                    15
+                                </button>
+                                <button
+                                    data-count="25"
+                                    class="scramble-cnt-btn px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 hover:bg-slate-700"
+                                >
+                                    25
+                                </button>
+                                <button
+                                    data-count="35"
+                                    class="scramble-cnt-btn px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 hover:bg-slate-700"
+                                >
+                                    35
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <button
+                                id="btn-scramble"
+                                class="btn-game py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-bold text-sm shadow-lg shadow-orange-500/20 flex items-center justify-center gap-1.5"
+                            >
+                                <span>🎲</span> Xáo trộn
+                            </button>
+                            <button
+                                id="btn-autosolve"
+                                class="btn-game py-2.5 px-3 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-500 hover:from-sky-400 hover:to-indigo-400 text-white font-bold text-sm shadow-lg shadow-sky-500/25 flex items-center justify-center gap-1.5"
+                            >
+                                <span>🤖</span> Auto Giải
+                            </button>
+                            <button
+                                id="btn-guide"
+                                class="btn-game py-2.5 px-3 rounded-xl bg-emerald-600/90 hover:bg-emerald-500 text-white font-semibold text-sm shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-1.5"
+                            >
+                                <span>💡</span> Hướng dẫn giải
+                            </button>
+                            <button
+                                id="btn-reset"
+                                class="btn-game py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold text-sm flex items-center justify-center gap-1.5"
+                            >
+                                <span>🔄</span> Bắt đầu lại
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Speed Control -->
+                    <div class="mt-3 pt-3 border-t border-slate-800/80">
+                        <div
+                            class="flex items-center justify-between text-xs text-slate-400 mb-1"
+                        >
+                            <span>Tốc độ animation xoay</span>
+                            <span
+                                id="speed-label"
+                                class="font-semibold text-sky-400"
+                                >Vừa</span
+                            >
+                        </div>
+                        <input
+                            id="speed-slider"
+                            type="range"
+                            min="1"
+                            max="4"
+                            step="1"
+                            value="2"
+                            class="w-full accent-sky-500 cursor-pointer"
+                        />
+                    </div>
+                </div>
+
+                <!-- Interactive Solution Guide Panel -->
+                <div
+                    id="guide-panel"
+                    class="glass-panel rounded-2xl p-4 hidden border-emerald-500/40"
+                >
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="flex items-center gap-2">
+                            <span class="text-emerald-400 text-base">🧭</span>
+                            <h3 class="text-sm font-bold text-white">
+                                Hướng dẫn giải từng bước
+                            </h3>
+                        </div>
+                        <span
+                            id="guide-count"
+                            class="text-xs font-mono-num px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
+                            >0 bước</span
+                        >
+                    </div>
+
+                    <div
+                        class="rounded-xl bg-sky-500/10 border border-sky-500/35 p-3 mb-3"
+                    >
+                        <div
+                            class="text-[11px] uppercase tracking-wider text-sky-300 font-semibold"
+                        >
+                            Bước tiếp theo (Đang phát sáng trên khối 3D)
+                        </div>
+                        <div
+                            id="guide-current-desc"
+                            class="text-sm font-bold text-white mt-1"
+                        >
+                            —
+                        </div>
+                        <div
+                            id="guide-current-detail"
+                            class="text-xs text-slate-300 mt-0.5"
+                        >
+                            —
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <button
+                            id="btn-guide-step"
+                            class="btn-game flex-1 py-2 px-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs sm:text-sm"
+                        >
+                            ▶ Thực hiện 1 bước gợi ý
+                        </button>
+                        <button
+                            id="btn-guide-close"
+                            class="btn-game py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs sm:text-sm"
+                        >
+                            Ẩn
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Records & History Panel -->
+                <div class="glass-panel rounded-2xl p-4 flex-1 flex flex-col">
+                    <div class="flex items-center justify-between mb-2.5">
+                        <h3
+                            class="text-sm font-bold text-white flex items-center gap-1.5"
+                        >
+                            <span>🏆</span> Kỷ lục 3×3×3 & Lịch sử
+                        </h3>
+                        <div id="clear-records-wrap">
+                            <button
+                                id="btn-clear-records"
+                                class="text-xs text-slate-400 hover:text-rose-400 transition-colors"
+                            >
+                                Xóa kỷ lục
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 mb-3">
+                        <div
+                            class="rounded-xl bg-slate-900/75 border border-slate-800 p-2.5"
+                        >
+                            <div
+                                class="text-[11px] font-semibold text-emerald-400 mb-1"
+                            >
+                                👤 Kỷ lục Tự giải
+                            </div>
+                            <div
+                                class="flex items-baseline justify-between text-xs text-slate-400"
+                            >
+                                <span>Nhanh nhất:</span>
+                                <span
+                                    id="rec-player-time"
+                                    class="font-mono-num font-bold text-white"
+                                    >--:--.--</span
+                                >
+                            </div>
+                            <div
+                                class="flex items-baseline justify-between text-xs text-slate-400 mt-0.5"
+                            >
+                                <span>Ít bước nhất:</span>
+                                <span
+                                    id="rec-player-moves"
+                                    class="font-mono-num font-bold text-white"
+                                    >--</span
+                                >
+                            </div>
+                        </div>
+                        <div
+                            class="rounded-xl bg-slate-900/75 border border-slate-800 p-2.5"
+                        >
+                            <div
+                                class="text-[11px] font-semibold text-sky-400 mb-1"
+                            >
+                                🤖 Kỷ lục AI
+                            </div>
+                            <div
+                                class="flex items-baseline justify-between text-xs text-slate-400"
+                            >
+                                <span>Nhanh nhất:</span>
+                                <span
+                                    id="rec-ai-time"
+                                    class="font-mono-num font-bold text-white"
+                                    >--:--.--</span
+                                >
+                            </div>
+                            <div
+                                class="flex items-baseline justify-between text-xs text-slate-400 mt-0.5"
+                            >
+                                <span>Ít bước nhất:</span>
+                                <span
+                                    id="rec-ai-moves"
+                                    class="font-mono-num font-bold text-white"
+                                    >--</span
+                                >
+                            </div>
+                        </div>
+                    </div>
+
+                    <div
+                        class="flex-1 overflow-y-auto max-h-44 rounded-xl border border-slate-800/80 bg-slate-950/40"
+                    >
+                        <table class="w-full text-left text-xs">
+                            <thead
+                                class="bg-slate-900/90 text-slate-400 sticky top-0"
+                            >
+                                <tr>
+                                    <th class="py-2 px-2.5 font-semibold">
+                                        Chế độ
+                                    </th>
+                                    <th class="py-2 px-2 font-semibold">
+                                        Thời gian
+                                    </th>
+                                    <th
+                                        class="py-2 px-2 font-semibold text-right"
+                                    >
+                                        Bước
+                                    </th>
+                                    <th
+                                        class="py-2 px-2.5 font-semibold text-right"
+                                    >
+                                        Lúc
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody
+                                id="history-tbody"
+                                class="divide-y divide-slate-800/60 text-slate-300"
+                            >
+                                <tr>
+                                    <td
+                                        colspan="4"
+                                        class="py-6 text-center text-slate-500"
+                                    >
+                                        Chưa có lượt giải nào được ghi nhận.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </aside>
+        </main>
+
+        <!-- Toast Notification -->
+        <div
+            id="toast"
+            class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900/95 border border-slate-700 text-sm font-medium text-white shadow-2xl opacity-0 pointer-events-none transition-all duration-300 translate-y-3"
+        >
+            Thông báo
+        </div>
+
+        <!-- Victory Modal -->
+        <div
+            id="victory-modal"
+            class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm"
+        >
+            <div
+                class="glass-panel rounded-3xl max-w-md w-full p-6 text-center border-emerald-500/40 shadow-2xl"
+            >
+                <div class="text-5xl mb-2">🎉</div>
+                <div
+                    id="victory-record-badge"
+                    class="hidden inline-block px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 text-xs font-extrabold tracking-wider uppercase mb-2"
+                >
+                    ⭐ KỶ LỤC MỚI!
+                </div>
+                <h2 class="text-2xl font-extrabold text-white">
+                    Hoàn thành Rubik 3×3×3!
+                </h2>
+                <p class="text-sm text-slate-300 mt-1">
+                    Xuất sắc! Cả 6 mặt (54 ô màu) đã đồng nhất hoàn hảo.
+                </p>
+
+                <div class="grid grid-cols-3 gap-2.5 my-5">
+                    <div
+                        class="rounded-xl bg-slate-900/90 border border-slate-800 p-3"
+                    >
+                        <div class="text-[11px] text-slate-400">Thời gian</div>
+                        <div
+                            id="victory-time"
+                            class="font-mono-num text-base font-bold text-sky-400 mt-0.5"
+                        >
+                            00:00.00
+                        </div>
+                    </div>
+                    <div
+                        class="rounded-xl bg-slate-900/90 border border-slate-800 p-3"
+                    >
+                        <div class="text-[11px] text-slate-400">Tổng bước</div>
+                        <div
+                            id="victory-moves"
+                            class="font-mono-num text-base font-bold text-white mt-0.5"
+                        >
+                            0
+                        </div>
+                    </div>
+                    <div
+                        class="rounded-xl bg-slate-900/90 border border-slate-800 p-3"
+                    >
+                        <div class="text-[11px] text-slate-400">Chế độ</div>
+                        <div
+                            id="victory-mode"
+                            class="text-xs font-bold text-emerald-400 mt-1"
+                        >
+                            Tự giải
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex gap-2.5">
+                    <button
+                        id="btn-victory-scramble"
+                        class="btn-game flex-1 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-bold text-sm"
+                    >
+                        🔀 Xáo trộn tiếp
+                    </button>
+                    <button
+                        id="btn-victory-close"
+                        class="btn-game flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-sm"
+                    >
+                        Đóng
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Manual Modal -->
+        <div
+            id="manual-modal"
+            class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm"
+        >
+            <div
+                class="glass-panel rounded-3xl max-w-2xl w-full max-h-[85vh] flex flex-col border-slate-700/80 shadow-2xl overflow-hidden"
+            >
+                <div
+                    class="flex items-center justify-between px-6 py-4 border-b border-slate-800"
+                >
+                    <h2
+                        class="text-lg font-extrabold text-white flex items-center gap-2"
+                    >
+                        <span>📖</span> Hướng dẫn chơi Rubik 3×3×3 3D
+                    </h2>
+                    <button
+                        id="btn-manual-close"
+                        class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center font-bold"
+                    >
+                        ✕
+                    </button>
+                </div>
+                <div
+                    class="p-6 overflow-y-auto space-y-4 text-sm text-slate-300 leading-relaxed"
+                >
+                    <div
+                        class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800"
+                    >
+                        <h3 class="text-sky-400 font-bold mb-1">
+                            1. Xoay góc nhìn tự do 360°
+                        </h3>
+                        <p class="text-xs text-slate-400">
+                            Kéo chuột trái trên nền trống hoặc giữ
+                            <b>chuột phải</b> ở bất kỳ đâu để xoay khối Rubik
+                            liên tục vô hạn theo mọi hướng (lên, xuống, trái,
+                            phải) với hiệu ứng quán tính mượt mà. Dùng con lăn
+                            chuột hoặc nút <b>+ / −</b> để phóng to/thu nhỏ.
+                        </p>
+                    </div>
+                    <div
+                        class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800"
+                    >
+                        <h3 class="text-indigo-400 font-bold mb-1">
+                            2. Chế độ "⛶ Chỉ nhìn Rubik" toàn màn hình
+                        </h3>
+                        <p class="text-xs text-slate-400">
+                            Bấm nút <b>⛶ Chỉ nhìn Rubik</b> (hoặc phím <b>F</b>)
+                            để ẩn toàn bộ bảng điều khiển xung quanh và phóng to
+                            khung 3D ra toàn màn hình, giúp bạn thao tác xoay
+                            chuột cực kỳ thoải mái. Bấm <b>✕ Thoát</b> hoặc phím
+                            <b>Esc</b> để quay lại giao diện đầy đủ.
+                        </p>
+                    </div>
+                    <div
+                        class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800"
+                    >
+                        <h3 class="text-emerald-400 font-bold mb-1">
+                            3. Xoay trực tiếp từng lớp 3×3×3
+                        </h3>
+                        <p class="text-xs text-slate-400">
+                            Kéo chuột trái trực tiếp trên bất kỳ ô màu nào theo
+                            hướng bạn muốn xoay. Ngoài ra, bạn có thể dùng
+                            <b>Bảng điều khiển lớp</b> bên dưới để chọn chính
+                            xác Trục (X/Y/Z) và Lớp (1 đến 3) — di chuột vào số
+                            lớp để thấy lớp tương ứng phát sáng trực tiếp trên
+                            khối 3D.
+                        </p>
+                    </div>
+                    <div
+                        class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800"
+                    >
+                        <h3 class="text-amber-400 font-bold mb-1">
+                            4. Tạm dừng & Tự động lưu tiến độ giải dở
+                        </h3>
+                        <p class="text-xs text-slate-400">
+                            Bấm nút <b>Tạm dừng & Lưu tiến độ</b> bất cứ lúc nào
+                            để dừng đồng hồ và tắt trình duyệt. Mọi vị trí của
+                            26 khối, thời gian đang giải, số bước và lịch sử
+                            xoay đều được lưu tự động. Khi mở lại trang web, bạn
+                            chỉ cần bấm <b>Tiếp tục giải</b> để chơi tiếp ngay
+                            phần còn lại.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            window.CUBE_N = 3;
+        </script>
+        <script src="rubik_cube.js"></script>
+    </body>
+</html>
